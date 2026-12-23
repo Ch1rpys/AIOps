@@ -1,0 +1,322 @@
+<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;background:#f8fafc;}svg{display:block}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1430" viewBox="0 0 1800 1430" font-family="PingFang SC, Microsoft YaHei, Arial, sans-serif">
+<rect width="1800" height="1430" fill="#f8fafc"/>
+<text x="40" y="54" font-size="29" font-weight="700" fill="#0f172a">AIOps 2.0 全链路扩展 ER 图 · 12 张新表 + FTS5</text>
+<text x="40" y="84" font-size="15.5" fill="#475569">SQLite · user_version = 5 · 核心 10 表见 er-diagram.png · 实线 = 数据库外键（FK）；虚线 = 应用层逻辑关联；实心箭头表示 N 侧</text>
+<rect x="1420" y="24" width="340" height="60" rx="10" fill="#0f172a"/>
+<text x="1438" y="49" font-size="15" font-weight="700" fill="#e2e8f0">2.0 新增能力</text>
+<text x="1438" y="70" font-size="12.5" fill="#94a3b8">告警聚合 · 会诊 · 复盘 · 演练 · 护照</text>
+<defs>
+<marker id="arr-blue" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#2563eb"/></marker>
+<marker id="arr-amber" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#b45309"/></marker>
+<marker id="arr-teal" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#0f766e"/></marker>
+</defs>
+<path d="M 150 344 L 150 389" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<path d="M 170 594 L 170 659" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<path d="M 400 839 L 430 839 L 430 194 L 478 194" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-amber)" stroke-dasharray="6 4"/>
+<path d="M 480 469 L 455 469 L 455 244 L 478 244" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<path d="M 480 769 L 466 769 L 466 269 L 478 269" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<path d="M 480 1009 L 472 1009 L 472 294 L 478 294" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<path d="M 480 1269 L 474 1269 L 474 206 L 478 206" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<path d="M 1400 194 L 1439 194" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-teal)"/>
+<path d="M 1000 499 L 930 499 L 930 744 L 882 744" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-amber)" stroke-dasharray="6 4"/>
+<path d="M 1000 524 L 945 524 L 945 214 L 998 214" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-amber)" stroke-dasharray="6 4"/>
+<path d="M 1200 889 L 1200 855" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<path d="M 1000 1044 L 985 1044 L 985 1180 L 935 1180 L 935 340 L 880 340" fill="none" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arr-amber)" stroke-dasharray="4 5"/>
+<rect x="40" y="140" width="360" height="204" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 40 150 Q 40 140 50 140 L 390 140 Q 400 140 400 150 L 400 182 L 40 182 Z" fill="#0f172a"/>
+<text x="54" y="168" font-size="17.5" font-weight="700" fill="#f8fafc">alert_rules</text>
+<text x="54" y="200" font-size="14" font-weight="600" fill="#0f172a">id</text>
+<rect x="78.4" y="187" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="83.4" y="200" font-size="10.5" fill="#1d4ed8">PK</text>
+<rect x="41" y="207" width="358" height="25" fill="#f8fafc"/>
+<text x="54" y="225" font-size="14" font-weight="600" fill="#0f172a">name</text>
+<rect x="94.8" y="212" width="71.39999999999999" height="17" rx="4" fill="#e2e8f0"/>
+<text x="99.8" y="225" font-size="10.5" fill="#475569">VARCHAR</text>
+<text x="54" y="250" font-size="14" font-weight="600" fill="#0f172a">source / signal</text>
+<rect x="185.00000000000003" y="237" width="71.39999999999999" height="17" rx="4" fill="#e2e8f0"/>
+<text x="190.00000000000003" y="250" font-size="10.5" fill="#475569">VARCHAR</text>
+<rect x="41" y="257" width="358" height="25" fill="#f8fafc"/>
+<text x="54" y="275" font-size="14" font-weight="600" fill="#0f172a">severity</text>
+<rect x="127.60000000000001" y="262" width="79.6" height="17" rx="4" fill="#e2e8f0"/>
+<text x="132.60000000000002" y="275" font-size="10.5" fill="#475569">P1/P2/P3</text>
+<text x="54" y="300" font-size="14" font-weight="600" fill="#0f172a">suggested_scene</text>
+<rect x="185.00000000000003" y="287" width="96.0" height="17" rx="4" fill="#fef3c7"/>
+<text x="190.00000000000003" y="300" font-size="10.5" fill="#92400e">⇢ Scenario</text>
+<rect x="41" y="307" width="358" height="25" fill="#f8fafc"/>
+<text x="54" y="325" font-size="14" font-weight="600" fill="#0f172a">enabled</text>
+<rect x="119.4" y="312" width="38.599999999999994" height="17" rx="4" fill="#e2e8f0"/>
+<text x="124.4" y="325" font-size="10.5" fill="#475569">0/1</text>
+<rect x="40" y="390" width="360" height="204" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 40 400 Q 40 390 50 390 L 390 390 Q 400 390 400 400 L 400 432 L 40 432 Z" fill="#9a3412"/>
+<text x="54" y="418" font-size="17.5" font-weight="700" fill="#f8fafc">alerts</text>
+<text x="54" y="450" font-size="14" font-weight="600" fill="#0f172a">id</text>
+<rect x="78.4" y="437" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="83.4" y="450" font-size="10.5" fill="#1d4ed8">PK</text>
+<rect x="41" y="457" width="358" height="25" fill="#f8fafc"/>
+<text x="54" y="475" font-size="14" font-weight="600" fill="#0f172a">fingerprint</text>
+<rect x="152.20000000000002" y="462" width="96.0" height="17" rx="4" fill="#e2e8f0"/>
+<text x="157.20000000000002" y="475" font-size="10.5" fill="#475569">INDEX · 去重</text>
+<text x="54" y="500" font-size="14" font-weight="600" fill="#0f172a">rule_id</text>
+<rect x="119.4" y="487" width="145.2" height="17" rx="4" fill="#fef3c7"/>
+<text x="124.4" y="500" font-size="10.5" fill="#92400e">⇢ alert_rules.id</text>
+<rect x="41" y="507" width="358" height="25" fill="#f8fafc"/>
+<text x="54" y="525" font-size="14" font-weight="600" fill="#0f172a">group_id</text>
+<rect x="127.60000000000001" y="512" width="153.39999999999998" height="17" rx="4" fill="#fef3c7"/>
+<text x="132.60000000000002" y="525" font-size="10.5" fill="#92400e">⇢ alert_groups.id</text>
+<text x="54" y="550" font-size="14" font-weight="600" fill="#0f172a">status</text>
+<rect x="111.2" y="537" width="63.199999999999996" height="17" rx="4" fill="#e2e8f0"/>
+<text x="116.2" y="550" font-size="10.5" fill="#475569">FIRING</text>
+<rect x="41" y="557" width="358" height="25" fill="#f8fafc"/>
+<text x="54" y="575" font-size="14" font-weight="600" fill="#0f172a">count</text>
+<rect x="103.0" y="562" width="34" height="17" rx="4" fill="#e2e8f0"/>
+<text x="108.0" y="575" font-size="10.5" fill="#475569">累加</text>
+<rect x="40" y="660" width="360" height="204" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 40 670 Q 40 660 50 660 L 390 660 Q 400 660 400 670 L 400 702 L 40 702 Z" fill="#0f172a"/>
+<text x="54" y="688" font-size="17.5" font-weight="700" fill="#f8fafc">alert_groups</text>
+<text x="54" y="720" font-size="14" font-weight="600" fill="#0f172a">id</text>
+<rect x="78.4" y="707" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="83.4" y="720" font-size="10.5" fill="#1d4ed8">PK</text>
+<rect x="41" y="727" width="358" height="25" fill="#f8fafc"/>
+<text x="54" y="745" font-size="14" font-weight="600" fill="#0f172a">group_key</text>
+<rect x="135.8" y="732" width="55.0" height="17" rx="4" fill="#e2e8f0"/>
+<text x="140.8" y="745" font-size="10.5" fill="#475569">INDEX</text>
+<text x="54" y="770" font-size="14" font-weight="600" fill="#0f172a">status</text>
+<rect x="111.2" y="757" width="153.39999999999998" height="17" rx="4" fill="#e2e8f0"/>
+<text x="116.2" y="770" font-size="10.5" fill="#475569">OPEN/NOISE/LINKED</text>
+<rect x="41" y="777" width="358" height="25" fill="#f8fafc"/>
+<text x="54" y="795" font-size="14" font-weight="600" fill="#0f172a">alert_count / rule_count</text>
+<rect x="258.79999999999995" y="782" width="71.39999999999999" height="17" rx="4" fill="#e2e8f0"/>
+<text x="263.79999999999995" y="795" font-size="10.5" fill="#475569">INTEGER</text>
+<text x="54" y="820" font-size="14" font-weight="600" fill="#0f172a">suggested_scene</text>
+<rect x="185.00000000000003" y="807" width="34" height="17" rx="4" fill="#e2e8f0"/>
+<text x="190.00000000000003" y="820" font-size="10.5" fill="#475569">可空</text>
+<rect x="41" y="827" width="358" height="25" fill="#f8fafc"/>
+<text x="54" y="845" font-size="14" font-weight="600" fill="#0f172a">incident_id</text>
+<rect x="152.20000000000002" y="832" width="128.79999999999998" height="17" rx="4" fill="#fef3c7"/>
+<text x="157.20000000000002" y="845" font-size="10.5" fill="#92400e">⇢ incidents.id</text>
+<rect x="40" y="930" width="360" height="154" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 40 940 Q 40 930 50 930 L 390 930 Q 400 930 400 940 L 400 972 L 40 972 Z" fill="#0f172a"/>
+<text x="54" y="958" font-size="17.5" font-weight="700" fill="#f8fafc">oncall_shifts</text>
+<text x="54" y="990" font-size="14" font-weight="600" fill="#0f172a">id</text>
+<rect x="78.4" y="977" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="83.4" y="990" font-size="10.5" fill="#1d4ed8">PK</text>
+<rect x="41" y="997" width="358" height="25" fill="#f8fafc"/>
+<text x="54" y="1015" font-size="14" font-weight="600" fill="#0f172a">role</text>
+<rect x="94.8" y="1002" width="169.79999999999998" height="17" rx="4" fill="#e2e8f0"/>
+<text x="99.8" y="1015" font-size="10.5" fill="#475569">primary/secondary/…</text>
+<text x="54" y="1040" font-size="14" font-weight="600" fill="#0f172a">display_name</text>
+<rect x="160.40000000000003" y="1027" width="71.39999999999999" height="17" rx="4" fill="#e2e8f0"/>
+<text x="165.40000000000003" y="1040" font-size="10.5" fill="#475569">VARCHAR</text>
+<rect x="41" y="1047" width="358" height="25" fill="#f8fafc"/>
+<text x="54" y="1065" font-size="14" font-weight="600" fill="#0f172a">starts_at / ends_at</text>
+<rect x="217.79999999999998" y="1052" width="63.199999999999996" height="17" rx="4" fill="#e2e8f0"/>
+<text x="222.79999999999998" y="1065" font-size="10.5" fill="#475569">ISO 时间</text>
+<rect x="480" y="140" width="400" height="179" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 480 150 Q 480 140 490 140 L 870 140 Q 880 140 880 150 L 880 182 L 480 182 Z" fill="#0f172a"/>
+<text x="494" y="168" font-size="17.5" font-weight="700" fill="#f8fafc">incidents</text>
+<text x="494" y="200" font-size="14" font-weight="600" fill="#0f172a">id</text>
+<rect x="518.4" y="187" width="79.6" height="17" rx="4" fill="#dbeafe"/>
+<text x="523.4" y="200" font-size="10.5" fill="#1d4ed8">PK · 核心表</text>
+<rect x="481" y="207" width="398" height="25" fill="#f8fafc"/>
+<text x="494" y="225" font-size="14" font-weight="600" fill="#0f172a">scenario_key</text>
+<rect x="600.4" y="212" width="71.39999999999999" height="17" rx="4" fill="#e2e8f0"/>
+<text x="605.4" y="225" font-size="10.5" fill="#475569">VARCHAR</text>
+<text x="494" y="250" font-size="14" font-weight="600" fill="#0f172a">status</text>
+<rect x="551.2" y="237" width="71.39999999999999" height="17" rx="4" fill="#e2e8f0"/>
+<text x="556.2" y="250" font-size="10.5" fill="#475569">VARCHAR</text>
+<rect x="481" y="257" width="398" height="25" fill="#f8fafc"/>
+<text x="494" y="275" font-size="14" font-weight="600" fill="#0f172a">detail</text>
+<rect x="551.2" y="262" width="137.0" height="17" rx="4" fill="#e2e8f0"/>
+<text x="556.2" y="275" font-size="10.5" fill="#475569">JSON · 诊断/计划/复测</text>
+<text x="494" y="300" font-size="14" font-weight="600" fill="#0f172a">created_at</text>
+<rect x="584.0" y="287" width="71.39999999999999" height="17" rx="4" fill="#e2e8f0"/>
+<text x="589.0" y="300" font-size="10.5" fill="#475569">VARCHAR</text>
+<rect x="480" y="390" width="400" height="204" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 480 400 Q 480 390 490 390 L 870 390 Q 880 390 880 400 L 880 432 L 480 432 Z" fill="#4338ca"/>
+<text x="494" y="418" font-size="17.5" font-weight="700" fill="#f8fafc">council_sessions</text>
+<text x="494" y="450" font-size="14" font-weight="600" fill="#0f172a">id</text>
+<rect x="518.4" y="437" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="523.4" y="450" font-size="10.5" fill="#1d4ed8">PK</text>
+<rect x="481" y="457" width="398" height="25" fill="#f8fafc"/>
+<text x="494" y="475" font-size="14" font-weight="600" fill="#0f172a">incident_id</text>
+<rect x="592.2" y="462" width="153.39999999999998" height="17" rx="4" fill="#dbeafe"/>
+<text x="597.2" y="475" font-size="10.5" fill="#1d4ed8">FK → incidents.id</text>
+<text x="494" y="500" font-size="14" font-weight="600" fill="#0f172a">snapshot_hash / snapshot_json</text>
+<rect x="739.7999999999998" y="487" width="46.8" height="17" rx="4" fill="#e2e8f0"/>
+<text x="744.7999999999998" y="500" font-size="10.5" fill="#475569">冻结证据</text>
+<rect x="481" y="507" width="398" height="25" fill="#f8fafc"/>
+<text x="494" y="525" font-size="14" font-weight="600" fill="#0f172a">status</text>
+<rect x="551.2" y="512" width="169.79999999999998" height="17" rx="4" fill="#e2e8f0"/>
+<text x="556.2" y="525" font-size="10.5" fill="#475569">RUNNING/COMPLETED/…</text>
+<text x="494" y="550" font-size="14" font-weight="600" fill="#0f172a">verdict</text>
+<rect x="559.4" y="537" width="178.0" height="17" rx="4" fill="#e2e8f0"/>
+<text x="564.4" y="550" font-size="10.5" fill="#475569">agree/disagree/split</text>
+<rect x="481" y="557" width="398" height="25" fill="#f8fafc"/>
+<text x="494" y="575" font-size="14" font-weight="600" fill="#0f172a">opinions_json / synthesis_json</text>
+<rect x="747.9999999999999" y="562" width="46.8" height="17" rx="4" fill="#e2e8f0"/>
+<text x="752.9999999999999" y="575" font-size="10.5" fill="#475569">JSON</text>
+<rect x="480" y="690" width="400" height="179" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 480 700 Q 480 690 490 690 L 870 690 Q 880 690 880 700 L 880 732 L 480 732 Z" fill="#7c2d12"/>
+<text x="494" y="718" font-size="17.5" font-weight="700" fill="#f8fafc">postmortems</text>
+<text x="494" y="750" font-size="14" font-weight="600" fill="#0f172a">id</text>
+<rect x="518.4" y="737" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="523.4" y="750" font-size="10.5" fill="#1d4ed8">PK</text>
+<rect x="481" y="757" width="398" height="25" fill="#f8fafc"/>
+<text x="494" y="775" font-size="14" font-weight="600" fill="#0f172a">incident_id</text>
+<rect x="592.2" y="762" width="153.39999999999998" height="17" rx="4" fill="#dbeafe"/>
+<text x="597.2" y="775" font-size="10.5" fill="#1d4ed8">FK → incidents.id</text>
+<text x="494" y="800" font-size="14" font-weight="600" fill="#0f172a">status</text>
+<rect x="551.2" y="787" width="137.0" height="17" rx="4" fill="#e2e8f0"/>
+<text x="556.2" y="800" font-size="10.5" fill="#475569">DRAFT/PUBLISHED</text>
+<rect x="481" y="807" width="398" height="25" fill="#f8fafc"/>
+<text x="494" y="825" font-size="14" font-weight="600" fill="#0f172a">source / model</text>
+<rect x="616.8000000000001" y="812" width="87.8" height="17" rx="4" fill="#e2e8f0"/>
+<text x="621.8000000000001" y="825" font-size="10.5" fill="#475569">rule | ai</text>
+<text x="494" y="850" font-size="14" font-weight="600" fill="#0f172a">payload_json</text>
+<rect x="600.4" y="837" width="104.19999999999999" height="17" rx="4" fill="#e2e8f0"/>
+<text x="605.4" y="850" font-size="10.5" fill="#475569">JSON · 复盘全文</text>
+<rect x="480" y="930" width="400" height="179" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 480 940 Q 480 930 490 930 L 870 930 Q 880 930 880 940 L 880 972 L 480 972 Z" fill="#0f172a"/>
+<text x="494" y="958" font-size="17.5" font-weight="700" fill="#f8fafc">incident_assignments</text>
+<text x="494" y="990" font-size="14" font-weight="600" fill="#0f172a">id</text>
+<rect x="518.4" y="977" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="523.4" y="990" font-size="10.5" fill="#1d4ed8">PK</text>
+<rect x="481" y="997" width="398" height="25" fill="#f8fafc"/>
+<text x="494" y="1015" font-size="14" font-weight="600" fill="#0f172a">incident_id</text>
+<rect x="592.2" y="1002" width="153.39999999999998" height="17" rx="4" fill="#dbeafe"/>
+<text x="597.2" y="1015" font-size="10.5" fill="#1d4ed8">FK → incidents.id</text>
+<text x="494" y="1040" font-size="14" font-weight="600" fill="#0f172a">assignee / state</text>
+<rect x="633.2" y="1027" width="71.39999999999999" height="17" rx="4" fill="#e2e8f0"/>
+<text x="638.2" y="1040" font-size="10.5" fill="#475569">VARCHAR</text>
+<rect x="481" y="1047" width="398" height="25" fill="#f8fafc"/>
+<text x="494" y="1065" font-size="14" font-weight="600" fill="#0f172a">sla_due_at</text>
+<rect x="584.0" y="1052" width="63.199999999999996" height="17" rx="4" fill="#e2e8f0"/>
+<text x="589.0" y="1065" font-size="10.5" fill="#475569">ISO 时间</text>
+<text x="494" y="1090" font-size="14" font-weight="600" fill="#0f172a">acked_at / escalated_at</text>
+<rect x="690.5999999999999" y="1077" width="34" height="17" rx="4" fill="#e2e8f0"/>
+<text x="695.5999999999999" y="1090" font-size="10.5" fill="#475569">可空</text>
+<rect x="480" y="1190" width="400" height="179" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 480 1200 Q 480 1190 490 1190 L 870 1190 Q 880 1190 880 1200 L 880 1232 L 480 1232 Z" fill="#166534"/>
+<text x="494" y="1218" font-size="17.5" font-weight="700" fill="#f8fafc">evidence_passports</text>
+<text x="494" y="1250" font-size="14" font-weight="600" fill="#0f172a">id</text>
+<rect x="518.4" y="1237" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="523.4" y="1250" font-size="10.5" fill="#1d4ed8">PK</text>
+<rect x="481" y="1257" width="398" height="25" fill="#f8fafc"/>
+<text x="494" y="1275" font-size="14" font-weight="600" fill="#0f172a">incident_id</text>
+<rect x="592.2" y="1262" width="153.39999999999998" height="17" rx="4" fill="#dbeafe"/>
+<text x="597.2" y="1275" font-size="10.5" fill="#1d4ed8">FK → incidents.id</text>
+<text x="494" y="1300" font-size="14" font-weight="600" fill="#0f172a">root_hash</text>
+<rect x="575.8" y="1287" width="96.0" height="17" rx="4" fill="#e2e8f0"/>
+<text x="580.8" y="1300" font-size="10.5" fill="#475569">SHA-256 链尾</text>
+<rect x="481" y="1307" width="398" height="25" fill="#f8fafc"/>
+<text x="494" y="1325" font-size="14" font-weight="600" fill="#0f172a">manifest_sha256</text>
+<rect x="625.0" y="1312" width="104.19999999999999" height="17" rx="4" fill="#e2e8f0"/>
+<text x="630.0" y="1325" font-size="10.5" fill="#475569">manifest 哈希</text>
+<text x="494" y="1350" font-size="14" font-weight="600" fill="#0f172a">manifest_json</text>
+<rect x="608.6" y="1337" width="104.19999999999999" height="17" rx="4" fill="#e2e8f0"/>
+<text x="613.6" y="1350" font-size="10.5" fill="#475569">JSON · 完整清单</text>
+<rect x="1000" y="140" width="400" height="204" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 1000 150 Q 1000 140 1010 140 L 1390 140 Q 1400 140 1400 150 L 1400 182 L 1000 182 Z" fill="#0f172a"/>
+<text x="1014" y="168" font-size="17.5" font-weight="700" fill="#f8fafc">knowledge_docs</text>
+<text x="1014" y="200" font-size="14" font-weight="600" fill="#0f172a">id</text>
+<rect x="1038.4" y="187" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="1043.4" y="200" font-size="10.5" fill="#1d4ed8">PK</text>
+<rect x="1001" y="207" width="398" height="25" fill="#f8fafc"/>
+<text x="1014" y="225" font-size="14" font-weight="600" fill="#0f172a">slug + version</text>
+<rect x="1136.8" y="212" width="186.2" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1141.8" y="225" font-size="10.5" fill="#475569">UNIQUE(slug, version)</text>
+<text x="1014" y="250" font-size="14" font-weight="600" fill="#0f172a">kind</text>
+<rect x="1054.8" y="237" width="218.99999999999997" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1059.8" y="250" font-size="10.5" fill="#475569">runbook/postmortem/policy</text>
+<rect x="1001" y="257" width="398" height="25" fill="#f8fafc"/>
+<text x="1014" y="275" font-size="14" font-weight="600" fill="#0f172a">status</text>
+<rect x="1071.2" y="262" width="153.39999999999998" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1076.2" y="275" font-size="10.5" fill="#475569">ACTIVE / ARCHIVED</text>
+<text x="1014" y="300" font-size="14" font-weight="600" fill="#0f172a">sha256</text>
+<rect x="1071.2" y="287" width="46.8" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1076.2" y="300" font-size="10.5" fill="#475569">内容哈希</text>
+<rect x="1001" y="307" width="398" height="25" fill="#f8fafc"/>
+<text x="1014" y="325" font-size="14" font-weight="600" fill="#0f172a">content</text>
+<rect x="1079.4" y="312" width="79.6" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1084.4" y="325" font-size="10.5" fill="#475569">Markdown</text>
+<rect x="1000" y="420" width="400" height="204" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 1000 430 Q 1000 420 1010 420 L 1390 420 Q 1400 420 1400 430 L 1400 462 L 1000 462 Z" fill="#0f172a"/>
+<text x="1014" y="448" font-size="17.5" font-weight="700" fill="#f8fafc">knowledge_proposals</text>
+<text x="1014" y="480" font-size="14" font-weight="600" fill="#0f172a">id</text>
+<rect x="1038.4" y="467" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="1043.4" y="480" font-size="10.5" fill="#1d4ed8">PK</text>
+<rect x="1001" y="487" width="398" height="25" fill="#f8fafc"/>
+<text x="1014" y="505" font-size="14" font-weight="600" fill="#0f172a">postmortem_id</text>
+<rect x="1128.6" y="492" width="145.2" height="17" rx="4" fill="#fef3c7"/>
+<text x="1133.6" y="505" font-size="10.5" fill="#92400e">⇢ postmortems.id</text>
+<text x="1014" y="530" font-size="14" font-weight="600" fill="#0f172a">target_doc_id</text>
+<rect x="1128.6" y="517" width="169.79999999999998" height="17" rx="4" fill="#fef3c7"/>
+<text x="1133.6" y="530" font-size="10.5" fill="#92400e">⇢ knowledge_docs.id</text>
+<rect x="1001" y="537" width="398" height="25" fill="#f8fafc"/>
+<text x="1014" y="555" font-size="14" font-weight="600" fill="#0f172a">status</text>
+<rect x="1071.2" y="542" width="243.59999999999997" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1076.2" y="555" font-size="10.5" fill="#475569">PROPOSED → ACCEPTED/REJECTED</text>
+<text x="1014" y="580" font-size="14" font-weight="600" fill="#0f172a">proposed_content</text>
+<rect x="1153.2" y="567" width="34" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1158.2" y="580" font-size="10.5" fill="#475569">草稿</text>
+<rect x="1001" y="587" width="398" height="25" fill="#f8fafc"/>
+<text x="1014" y="605" font-size="14" font-weight="600" fill="#0f172a">decided_by</text>
+<rect x="1104.0" y="592" width="34" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1109.0" y="605" font-size="10.5" fill="#475569">人工</text>
+<rect x="1000" y="700" width="400" height="154" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 1000 710 Q 1000 700 1010 700 L 1390 700 Q 1400 700 1400 710 L 1400 742 L 1000 742 Z" fill="#0f172a"/>
+<text x="1014" y="728" font-size="17.5" font-weight="700" fill="#f8fafc">drill_templates</text>
+<text x="1014" y="760" font-size="14" font-weight="600" fill="#0f172a">id</text>
+<rect x="1038.4" y="747" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="1043.4" y="760" font-size="10.5" fill="#1d4ed8">PK</text>
+<rect x="1001" y="767" width="398" height="25" fill="#f8fafc"/>
+<text x="1014" y="785" font-size="14" font-weight="600" fill="#0f172a">name</text>
+<rect x="1054.8" y="772" width="71.39999999999999" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1059.8" y="785" font-size="10.5" fill="#475569">VARCHAR</text>
+<text x="1014" y="810" font-size="14" font-weight="600" fill="#0f172a">steps_json</text>
+<rect x="1104.0" y="797" width="71.39999999999999" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1109.0" y="810" font-size="10.5" fill="#475569">白名单 DSL</text>
+<rect x="1001" y="817" width="398" height="25" fill="#f8fafc"/>
+<text x="1014" y="835" font-size="14" font-weight="600" fill="#0f172a">builtin</text>
+<rect x="1079.4" y="822" width="38.599999999999994" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1084.4" y="835" font-size="10.5" fill="#475569">0/1</text>
+<rect x="1000" y="890" width="400" height="204" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 1000 900 Q 1000 890 1010 890 L 1390 890 Q 1400 890 1400 900 L 1400 932 L 1000 932 Z" fill="#0f172a"/>
+<text x="1014" y="918" font-size="17.5" font-weight="700" fill="#f8fafc">drill_runs</text>
+<text x="1014" y="950" font-size="14" font-weight="600" fill="#0f172a">id</text>
+<rect x="1038.4" y="937" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="1043.4" y="950" font-size="10.5" fill="#1d4ed8">PK</text>
+<rect x="1001" y="957" width="398" height="25" fill="#f8fafc"/>
+<text x="1014" y="975" font-size="14" font-weight="600" fill="#0f172a">template_id</text>
+<rect x="1112.2" y="962" width="178.0" height="17" rx="4" fill="#fef3c7"/>
+<text x="1117.2" y="975" font-size="10.5" fill="#92400e">⇢ drill_templates.id</text>
+<text x="1014" y="1000" font-size="14" font-weight="600" fill="#0f172a">status</text>
+<rect x="1071.2" y="987" width="227.2" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1076.2" y="1000" font-size="10.5" fill="#475569">RUNNING/WAITING_APPROVAL/…</text>
+<rect x="1001" y="1007" width="398" height="25" fill="#f8fafc"/>
+<text x="1014" y="1025" font-size="14" font-weight="600" fill="#0f172a">current_step</text>
+<rect x="1120.4" y="1012" width="71.39999999999999" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1125.4" y="1025" font-size="10.5" fill="#475569">INTEGER</text>
+<text x="1014" y="1050" font-size="14" font-weight="600" fill="#0f172a">incident_ids_json</text>
+<rect x="1161.4" y="1037" width="153.39999999999998" height="17" rx="4" fill="#fef3c7"/>
+<text x="1166.4" y="1050" font-size="10.5" fill="#92400e">⇢ incidents.id 列表</text>
+<rect x="1001" y="1057" width="398" height="25" fill="#f8fafc"/>
+<text x="1014" y="1075" font-size="14" font-weight="600" fill="#0f172a">score_json</text>
+<rect x="1104.0" y="1062" width="55.0" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1109.0" y="1075" font-size="10.5" fill="#475569">透明记分牌</text>
+<rect x="1440" y="140" width="320" height="129" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 1440 150 Q 1440 140 1450 140 L 1750 140 Q 1760 140 1760 150 L 1760 182 L 1440 182 Z" fill="#0f766e"/>
+<text x="1454" y="168" font-size="17.5" font-weight="700" fill="#f8fafc">knowledge_fts</text>
+<text x="1454" y="200" font-size="14" font-weight="600" fill="#0f172a">doc_id</text>
+<rect x="1511.2" y="187" width="87.8" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1516.2" y="200" font-size="10.5" fill="#475569">UNINDEXED</text>
+<rect x="1441" y="207" width="318" height="25" fill="#f8fafc"/>
+<text x="1454" y="225" font-size="14" font-weight="600" fill="#0f172a">title</text>
+<rect x="1503.0" y="212" width="46.8" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1508.0" y="225" font-size="10.5" fill="#475569">TEXT</text>
+<text x="1454" y="250" font-size="14" font-weight="600" fill="#0f172a">body</text>
+<rect x="1494.8" y="237" width="46.8" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1499.8" y="250" font-size="10.5" fill="#475569">TEXT</text>
+<rect x="40" y="1384" width="1760" height="34" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="55" y="1406" font-size="12" fill="#475569">关系：alert_groups.incident_id / drill_runs.incident_ids_json → incidents.id（核心）；knowledge_proposals → postmortems / knowledge_docs；knowledge_fts.doc_id → knowledge_docs.id；evidence_passports.root_hash 对应 audit_records rowid 链（核心表）。</text>
+</svg></body></html>

@@ -24,13 +24,17 @@ dev = ["pytest>=8,<10", "ruff>=0.12,<1", "pyyaml>=6,<7"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = [".cache", ".venv", "frontend/node_modules", "data"]
+extend-exclude = [".cache", ".venv", "frontend/node_modules", "data", "competition", "docs"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "ASYNC"]
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.ruff.lint.per-file-ignores]
+# 比赛交付包组装脚本：内含长段中文清单文案（Markdown 模板），不按代码行宽拆行。
+"scripts/build_submission.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]

@@ -1,6 +1,6 @@
 """故障布置与拆除。只调用已注册的控制器方法，不拼命令。"""
 
-from app.config import SERVICES, DomainError
+from app.config import SERVICES
 from app.scenarios import SCENARIOS
 from app.schemas.domain import Scenario
 from app.services.compiler.apply import apply_recipe, undo_recipe

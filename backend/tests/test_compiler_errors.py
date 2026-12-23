@@ -4,13 +4,12 @@ from pathlib import Path
 
 import pytest
 from app.config import DomainError
-from app.schemas.domain import Probe, Verdict
+from app.schemas.domain import Probe, Scenario, Verdict
 from app.services.compiler.calibrate import calibrate_recipe
 from app.services.compiler.canonical import canonical_recipe
 from app.services.compiler.schema import parse_recipe
 from app.services.compiler.split import check_holdout
 from app.services.twin import TwinService
-from app.schemas.domain import Scenario
 
 
 def test_recipe_invalid_dsl():
@@ -60,7 +59,11 @@ def test_calibration_dirty(settings, world):
             return {"exit_code": 0}
 
     world.baseline = lambda: [
-        Probe(name=name, verdict=Verdict.FAIL if name == "mysql_select_1" else Verdict.PASS, observed={})
+        Probe(
+            name=name,
+            verdict=Verdict.FAIL if name == "mysql_select_1" else Verdict.PASS,
+            observed={},
+        )
         for name in (
             "mysql_select_1",
             "app_db_check",

@@ -1,0 +1,2360 @@
+{
+  "schema_version": 5,
+  "tables": [
+    {
+      "table": "incidents",
+      "purpose": "工单主表：一次故障注入 ↔ 诊断 ↔ 审批 ↔ 执行 ↔ 复测的聚合根",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "scenario_key",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 2,
+          "name": "mode",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "REAL / SIL / TEST/MOCK；SIL 为软件在环演示，绝不混入真实口径"
+        },
+        {
+          "cid": 3,
+          "name": "status",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "状态机：CREATED→INJECTED→…→WAITING_APPROVAL→…→RESOLVED / FAILED / UNKNOWN / ERROR / BLOCKED / CANCELLED"
+        },
+        {
+          "cid": 4,
+          "name": "created_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 5,
+          "name": "updated_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 6,
+          "name": "finished_at",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 7,
+          "name": "detail",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "JSON：基线、诊断、计划、plan_id、复测、复盘等投影所需明细"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_incidents_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [],
+      "row_count": 0
+    },
+    {
+      "table": "request_receipts",
+      "purpose": "写请求幂等回执：Idempotency-Key → 请求指纹 → 响应/待定",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "key",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "scope",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 2,
+          "name": "fingerprint",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "同 key 不同请求体时返回 409 的判定依据"
+        },
+        {
+          "cid": 3,
+          "name": "response",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "首次请求的响应或 pending / error；重放不重复执行"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_request_receipts_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "key"
+          ]
+        }
+      ],
+      "foreign_keys": [],
+      "row_count": 0
+    },
+    {
+      "table": "evaluation_runs",
+      "purpose": "盲诊评测记录：每个实验臂一行，真值列与模型上下文隔离",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "arm",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "实验臂：A 单次诊断 / B 多 Agent 复核 / C 视觉证据 / L 闭环 / R 影子搜索 / M 盲诊专家会诊"
+        },
+        {
+          "cid": 2,
+          "name": "truth_scenario",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "评测真值：默认接口不返回，只在评测视图/统计中使用"
+        },
+        {
+          "cid": 3,
+          "name": "snapshot_hash",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "同一文本证据快照的指纹；A/B/C 同指纹才可比"
+        },
+        {
+          "cid": 4,
+          "name": "evidence_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 5,
+          "name": "diagnosis_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 6,
+          "name": "correct",
+          "type": "INTEGER",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 7,
+          "name": "rejected",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "因预算超限、契约违规等被剔除的标记（不混入正确率）"
+        },
+        {
+          "cid": 8,
+          "name": "fault_present",
+          "type": "INTEGER",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 9,
+          "name": "model_calls",
+          "type": "INTEGER",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 10,
+          "name": "latency_ms",
+          "type": "INTEGER",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 11,
+          "name": "token_usage",
+          "type": "JSON",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 12,
+          "name": "created_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 13,
+          "name": "cohort",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "standard / adversarial / abstain / unseen 分表，不混分母"
+        },
+        {
+          "cid": 14,
+          "name": "recipe_id",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 15,
+          "name": "signature_json",
+          "type": "JSON",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 16,
+          "name": "score_json",
+          "type": "JSON",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_evaluation_runs_snapshot_hash",
+          "unique": false,
+          "origin": "c",
+          "columns": [
+            "snapshot_hash"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_evaluation_runs_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [],
+      "row_count": 0
+    },
+    {
+      "table": "recipes",
+      "purpose": "故障编译器配方目录：规范哈希、原语、签名与 holdout 标记",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "canonical_hash",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "配方规范 JSON 的内容哈希（唯一）"
+        },
+        {
+          "cid": 2,
+          "name": "body_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "配方标题、原语列表、可恢复/负例/投毒等主体字段"
+        },
+        {
+          "cid": 3,
+          "name": "signature_json",
+          "type": "JSON",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": "校准后的失效探针签名；未见故障认证使用"
+        },
+        {
+          "cid": 4,
+          "name": "holdout",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "1 = 冻结 holdout，只用于评测抽题"
+        },
+        {
+          "cid": 5,
+          "name": "canonical_scene",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 6,
+          "name": "calibrated_at",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 7,
+          "name": "compiler_version",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_recipes_2",
+          "unique": true,
+          "origin": "u",
+          "columns": [
+            "canonical_hash"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_recipes_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [],
+      "row_count": 0
+    },
+    {
+      "table": "twin_trials",
+      "purpose": "影子世界试修记录：动作执行前后签名与耗时",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "incident_id",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": "逻辑关联 incidents.id（可为空：校准批次不挂在工单上）"
+        },
+        {
+          "cid": 2,
+          "name": "evaluation_run_id",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 3,
+          "name": "recipe_id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "逻辑关联 recipes.id（未声明数据库外键）"
+        },
+        {
+          "cid": 4,
+          "name": "action_id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 5,
+          "name": "before_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 6,
+          "name": "after_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 7,
+          "name": "skipped",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 8,
+          "name": "elapsed_ms",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 9,
+          "name": "created_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_twin_trials_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [],
+      "row_count": 0
+    },
+    {
+      "table": "twin_certificates",
+      "purpose": "影子预测与真环境复测的逐探针对照证书",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "incident_id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 2,
+          "name": "trial_id",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": "逻辑关联 twin_trials.id"
+        },
+        {
+          "cid": 3,
+          "name": "predicted_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "批准前影子给出的逐探针预测"
+        },
+        {
+          "cid": 4,
+          "name": "observed_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "执行后真环境实际复测观测"
+        },
+        {
+          "cid": 5,
+          "name": "match_rate",
+          "type": "FLOAT",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": "预测与观测一致比例（0–1，可空）"
+        },
+        {
+          "cid": 6,
+          "name": "created_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_twin_certificates_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [],
+      "row_count": 0
+    },
+    {
+      "table": "evaluation_arms",
+      "purpose": "评测实验臂配置快照：模型、提示版本、超时与快照指纹",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "snapshot_hash",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "该臂配置对应的证据快照指纹（逻辑关联 evaluation_runs）"
+        },
+        {
+          "cid": 2,
+          "name": "model",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 3,
+          "name": "prompt_version",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 4,
+          "name": "max_tokens",
+          "type": "INTEGER",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 5,
+          "name": "timeout_s",
+          "type": "INTEGER",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 6,
+          "name": "arm",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_evaluation_arms_snapshot_hash",
+          "unique": false,
+          "origin": "c",
+          "columns": [
+            "snapshot_hash"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_evaluation_arms_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [],
+      "row_count": 0
+    },
+    {
+      "table": "evaluation_lease",
+      "purpose": "评测租约（单行）：与 lab_lease 互斥，避免评测与工作台并发注入",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "holder",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "评测持有者标识；超过 TTL 视为陈旧租约"
+        },
+        {
+          "cid": 2,
+          "name": "acquired_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [],
+      "foreign_keys": [],
+      "row_count": 0
+    },
+    {
+      "table": "alert_rules",
+      "purpose": "告警规则：场景强/辅助规则与噪声规则（均不直接动环境）",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "name",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 2,
+          "name": "source",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 3,
+          "name": "service",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 4,
+          "name": "signal",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 5,
+          "name": "threshold",
+          "type": "FLOAT",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 6,
+          "name": "window_s",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 7,
+          "name": "severity",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 8,
+          "name": "suggested_scene",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 9,
+          "name": "enabled",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 10,
+          "name": "config_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_alert_rules_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [],
+      "row_count": 0
+    },
+    {
+      "table": "alerts",
+      "purpose": "告警明细：fingerprint 去重，同一指纹只累加 count",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "fingerprint",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "去重指纹：相同指纹只累加 count，不新增行"
+        },
+        {
+          "cid": 2,
+          "name": "rule_id",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 3,
+          "name": "source",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 4,
+          "name": "service",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 5,
+          "name": "title",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 6,
+          "name": "summary",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 7,
+          "name": "severity",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 8,
+          "name": "status",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 9,
+          "name": "count",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 10,
+          "name": "first_seen_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 11,
+          "name": "last_seen_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 12,
+          "name": "resolved_at",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 13,
+          "name": "group_id",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 14,
+          "name": "labels_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 15,
+          "name": "raw_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_alerts_group_id",
+          "unique": false,
+          "origin": "c",
+          "columns": [
+            "group_id"
+          ]
+        },
+        {
+          "name": "ix_alerts_fingerprint",
+          "unique": false,
+          "origin": "c",
+          "columns": [
+            "fingerprint"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_alerts_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [],
+      "row_count": 0
+    },
+    {
+      "table": "alert_groups",
+      "purpose": "告警风暴聚合组：OPEN / NOISE / LINKED；只有带场景的 OPEN 组能转工单",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "group_key",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 2,
+          "name": "title",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 3,
+          "name": "service",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 4,
+          "name": "severity",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 5,
+          "name": "status",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "OPEN / NOISE / LINKED；NOISE 或没有 suggested_scene 的组不能转工单"
+        },
+        {
+          "cid": 6,
+          "name": "alert_count",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 7,
+          "name": "rule_count",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 8,
+          "name": "first_seen_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 9,
+          "name": "last_seen_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 10,
+          "name": "suggested_scene",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 11,
+          "name": "incident_id",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 12,
+          "name": "summary",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_alert_groups_group_key",
+          "unique": false,
+          "origin": "c",
+          "columns": [
+            "group_key"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_alert_groups_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [],
+      "row_count": 0
+    },
+    {
+      "table": "oncall_shifts",
+      "purpose": "虚拟值班席位：primary / secondary / approver / commander（业务元数据，不是安全身份）",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "role",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 2,
+          "name": "display_name",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 3,
+          "name": "starts_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 4,
+          "name": "ends_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_oncall_shifts_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [],
+      "row_count": 0
+    },
+    {
+      "table": "knowledge_docs",
+      "purpose": "组织记忆文档及历史版本：(slug, version) 唯一，ACTIVE / ARCHIVED",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "slug",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 2,
+          "name": "kind",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 3,
+          "name": "title",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 4,
+          "name": "content",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 5,
+          "name": "version",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 6,
+          "name": "status",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "ACTIVE / ARCHIVED；插入新版本时旧 ACTIVE 自动归档"
+        },
+        {
+          "cid": 7,
+          "name": "scope",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 8,
+          "name": "tags_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 9,
+          "name": "source_ref",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 10,
+          "name": "sha256",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 11,
+          "name": "created_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 12,
+          "name": "updated_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_knowledge_docs_slug",
+          "unique": false,
+          "origin": "c",
+          "columns": [
+            "slug"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_knowledge_docs_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [],
+      "row_count": 0
+    },
+    {
+      "table": "knowledge_proposals",
+      "purpose": "Runbook 提案：PROPOSED → ACCEPTED/REJECTED；只有人工 accept 才建新版本",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "incident_id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 2,
+          "name": "postmortem_id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 3,
+          "name": "kind",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 4,
+          "name": "target_doc_id",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 5,
+          "name": "title",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 6,
+          "name": "proposed_content",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 7,
+          "name": "rationale",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 8,
+          "name": "status",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "PROPOSED / ACCEPTED / REJECTED；只有人工 accept 才新建 Runbook 版本"
+        },
+        {
+          "cid": 9,
+          "name": "created_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 10,
+          "name": "decided_at",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 11,
+          "name": "decided_by",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_knowledge_proposals_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [],
+      "row_count": 0
+    },
+    {
+      "table": "drill_templates",
+      "purpose": "GameDay 演练模板：白名单步骤 DSL（inject/alert_burst/wait_terminal/delay）",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "name",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 2,
+          "name": "description",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 3,
+          "name": "steps_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 4,
+          "name": "builtin",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 5,
+          "name": "created_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_drill_templates_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [],
+      "row_count": 0
+    },
+    {
+      "table": "drill_runs",
+      "purpose": "演练运行记录：进度、关联工单、透明记分牌 score_json 与中止原因",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "template_id",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 2,
+          "name": "name",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 3,
+          "name": "steps_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 4,
+          "name": "status",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "RUNNING / WAITING_APPROVAL / PAUSED / COMPLETED / ABORTED / INTERRUPTED"
+        },
+        {
+          "cid": 5,
+          "name": "current_step",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 6,
+          "name": "incident_ids_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 7,
+          "name": "started_at",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 8,
+          "name": "finished_at",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 9,
+          "name": "score_json",
+          "type": "JSON",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": "只含审计可计算的通过率、MTTA、MTTR、轮次与逐工单明细；不造综合分"
+        },
+        {
+          "cid": 10,
+          "name": "error_json",
+          "type": "JSON",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 11,
+          "name": "created_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_drill_runs_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [],
+      "row_count": 0
+    },
+    {
+      "table": "audit_records",
+      "purpose": "只追加审计流水：注入、证据、步骤、审批、执行、复测、报告事件",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "incident_id",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 2,
+          "name": "kind",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 3,
+          "name": "created_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 4,
+          "name": "payload",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "JSON：事件载荷；按 rowid 排序即审计时间线，记录不可更新"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_audit_records_incident_id",
+          "unique": false,
+          "origin": "c",
+          "columns": [
+            "incident_id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_audit_records_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "table": "incidents",
+          "from": "incident_id",
+          "to": "id"
+        }
+      ],
+      "row_count": 0
+    },
+    {
+      "table": "lab_lease",
+      "purpose": "工作台实验租约（单行，主键恒为 1）：同一时刻只允许一个实验占用环境",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "incident_id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "被实验锁定的工单 ID；置空/删除行即释放"
+        }
+      ],
+      "indexes": [],
+      "foreign_keys": [
+        {
+          "table": "incidents",
+          "from": "incident_id",
+          "to": "id"
+        }
+      ],
+      "row_count": 0
+    },
+    {
+      "table": "incident_assignments",
+      "purpose": "工单派单与 SLA：ASSIGNED → ACKED / ESCALATED；保留每次指派行",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "incident_id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 2,
+          "name": "assignee",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 3,
+          "name": "role",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 4,
+          "name": "state",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "ASSIGNED / ACKED / ESCALATED；每次升级新增一行 owner"
+        },
+        {
+          "cid": 5,
+          "name": "assigned_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 6,
+          "name": "acked_at",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 7,
+          "name": "escalated_at",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 8,
+          "name": "sla_due_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 9,
+          "name": "note",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_incident_assignments_incident_id",
+          "unique": false,
+          "origin": "c",
+          "columns": [
+            "incident_id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_incident_assignments_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "table": "incidents",
+          "from": "incident_id",
+          "to": "id"
+        }
+      ],
+      "row_count": 0
+    },
+    {
+      "table": "council_sessions",
+      "purpose": "专家会诊会话：冻结证据快照、各角色结构化意见与总指挥合成 verdict",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "incident_id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 2,
+          "name": "snapshot_hash",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 3,
+          "name": "snapshot_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "冻结的证据与初步诊断上下文；模型只能看这份快照"
+        },
+        {
+          "cid": 4,
+          "name": "status",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 5,
+          "name": "provider",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 6,
+          "name": "model",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 7,
+          "name": "roles_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 8,
+          "name": "opinions_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 9,
+          "name": "synthesis_json",
+          "type": "JSON",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 10,
+          "name": "verdict",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": "agree / disagree / split；disagree 且共识根因与诊断冲突时审批需显式确认异议"
+        },
+        {
+          "cid": 11,
+          "name": "model_calls",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 12,
+          "name": "latency_ms",
+          "type": "INTEGER",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 13,
+          "name": "token_usage_json",
+          "type": "JSON",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 14,
+          "name": "created_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 15,
+          "name": "finished_at",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_council_sessions_incident_id",
+          "unique": false,
+          "origin": "c",
+          "columns": [
+            "incident_id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_council_sessions_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "table": "incidents",
+          "from": "incident_id",
+          "to": "id"
+        }
+      ],
+      "row_count": 0
+    },
+    {
+      "table": "postmortems",
+      "purpose": "终态工单复盘：DRAFT/PUBLISHED；source=rule|ai 明示来源",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "incident_id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 2,
+          "name": "status",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 3,
+          "name": "source",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 4,
+          "name": "model",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 5,
+          "name": "payload_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 6,
+          "name": "created_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 7,
+          "name": "updated_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 8,
+          "name": "published_at",
+          "type": "VARCHAR",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_postmortems_incident_id",
+          "unique": false,
+          "origin": "c",
+          "columns": [
+            "incident_id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_postmortems_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "table": "incidents",
+          "from": "incident_id",
+          "to": "id"
+        }
+      ],
+      "row_count": 0
+    },
+    {
+      "table": "evidence_passports",
+      "purpose": "证据护照：审计链根哈希、manifest 哈希与完整 manifest（可选 HMAC）",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 1,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "incident_id",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 2,
+          "name": "record_count",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 3,
+          "name": "root_hash",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": "按 audit_records rowid 逐条 canonical JSON SHA-256 链接的末端哈希"
+        },
+        {
+          "cid": 4,
+          "name": "manifest_sha256",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 5,
+          "name": "manifest_json",
+          "type": "JSON",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 6,
+          "name": "created_at",
+          "type": "VARCHAR",
+          "not_null": true,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_evidence_passports_incident_id",
+          "unique": false,
+          "origin": "c",
+          "columns": [
+            "incident_id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_evidence_passports_1",
+          "unique": true,
+          "origin": "pk",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "table": "incidents",
+          "from": "incident_id",
+          "to": "id"
+        }
+      ],
+      "row_count": 0
+    },
+    {
+      "table": "knowledge_fts",
+      "purpose": "FTS5 虚拟表（trigram）：doc_id/title/body；不可用时搜索走 LIKE+打分回退（shadow 表不导出）",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "doc_id",
+          "type": "",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 1,
+          "name": "title",
+          "type": "",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        },
+        {
+          "cid": 2,
+          "name": "body",
+          "type": "",
+          "not_null": false,
+          "default": null,
+          "pk": 0,
+          "note": ""
+        }
+      ],
+      "indexes": [],
+      "foreign_keys": [],
+      "row_count": 0
+    }
+  ]
+}

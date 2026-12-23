@@ -1663,3 +1663,17 @@ code {
     display: none;
   }
 }
+
+/* 现场端：手机全屏，隐藏桌面侧栏与顶栏 */
+.shell.field-mode {
+  grid-template-columns: 1fr;
+}
+.shell.field-mode .content-area {
+  max-width: 620px;
+  padding: 14px 12px 28px;
+}
+
+/* 现场端：body 原为桌面大屏设置 min-width:1024px，手机端需要解除 */
+body:has(.shell.field-mode) {
+  min-width: 0;
+}

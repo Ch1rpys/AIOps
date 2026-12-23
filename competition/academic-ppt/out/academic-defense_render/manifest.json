@@ -1,0 +1,215 @@
+{
+ "deck": "academic-defense.pptx",
+ "out_dir": "competition/academic-ppt/out/academic-defense_render",
+ "slides": 24,
+ "updated": "2026-12-23T23:46:23",
+ "pages": [
+  {
+   "page": 1,
+   "png": null,
+   "label": "AIOps 故障诊断与处置验证平台",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 2,
+   "png": null,
+   "label": "目录",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 3,
+   "png": null,
+   "label": "运维现场两难：不敢让 AI 直接修，只写总结又不够",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 4,
+   "png": null,
+   "label": "选题：谁用、原来怎么做、现在怎么做",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 5,
+   "png": null,
+   "label": "一次 MySQL 故障：六步闭环，每一步都有门禁",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 6,
+   "png": null,
+   "label": "四权分立：判断、批准、执行、判决，彼此不越界",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 7,
+   "png": null,
+   "label": "证据约束的诊断：根因必须引用证据，输出必须过契约",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 8,
+   "png": null,
+   "label": "白名单内的规划：模型只选编号，执行前还要过四道门",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 9,
+   "png": null,
+   "label": "独立复测：谁来宣布“好了”？不是模型，是探针",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 10,
+   "png": null,
+   "label": "深度：影子世界、故障编译器与盲诊评测",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 11,
+   "png": null,
+   "label": "SIL 软件在环：没有 Docker 和密钥，也能诚实演示",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 12,
+   "png": null,
+   "label": "AIOps 2.0：从单工单闭环到全链路应急指挥",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 13,
+   "png": null,
+   "label": "真实工单停在等待审批，批准前环境零副作用",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 14,
+   "png": null,
+   "label": "修复对比：同轮双探针 PASS 才算恢复，失败也保留",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 15,
+   "png": null,
+   "label": "SIL 模式实拍：同一套状态机，口径写在最显眼处",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 16,
+   "png": null,
+   "label": "测试覆盖：动作目录 64 条、场景 56 条，417 项全部通过",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 17,
+   "png": null,
+   "label": "交付与验证：每条比赛要求都有可核对的证据",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 18,
+   "png": null,
+   "label": "讨论：这套闭环为什么成立，边界又在哪里",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 19,
+   "png": null,
+   "label": "结论：把处置做成可执行、可审计、可证伪的实验",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 20,
+   "png": null,
+   "label": "边界与下一步：先把闭环做可信，再把场景做大",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 21,
+   "png": null,
+   "label": "谢谢各位评委，欢迎提问",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 22,
+   "png": null,
+   "label": "备份：评分维度与证据索引",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 23,
+   "png": null,
+   "label": "备份：核心 10 表 + 2.0 的 12 表 + FTS，证据只追加，真值单独存",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "page": 24,
+   "png": null,
+   "label": "备份：现场演示的三手准备与常见故障",
+   "building": true,
+   "errors": [],
+   "warnings": []
+  }
+ ],
+ "log": [
+  {
+   "t": "23:46:23",
+   "msg": "解析输入完成：24 页 · theme=academic_blue"
+  },
+  {
+   "t": "23:46:23",
+   "msg": "PPTX 已保存（24 页）——进入渲染导出"
+  },
+  {
+   "t": "23:46:23",
+   "msg": "构建收口：等待逐页 PNG 导出"
+  }
+ ],
+ "building": false
+}

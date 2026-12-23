@@ -130,6 +130,10 @@ async function loadLogs() {
   <div v-if="health?.mode === 'TEST/MOCK'" class="test-banner">
     TEST/MOCK · 隔离测试环境，不是真实 Docker / 模型
   </div>
+  <div v-if="health?.mode === 'SIL'" class="test-banner">
+    SIL 软件在环演示模式 · 隔离项目 aiops-sil 为进程内仿真，不连接 Docker /
+    模型；诊断与规划由本地规则基线生成
+  </div>
 
   <ElSkeleton v-if="loading && !health" :rows="4" animated />
 

@@ -222,7 +222,9 @@ def test_compiled_recipe_rejects_no_action_when_probes_fail(twin_client, world):
     item = twin_client.get(f"/api/incidents/{incident_id}").json()
     assert item["status"] == "WAITING_APPROVAL"
     assert item["detail"]["plan"]["action_id"] != "NO_ACTION"
-    assert item["detail"]["plan"]["action_id"] in (item["detail"]["recipe"]["preferred_actions"] or [])
+    assert item["detail"]["plan"]["action_id"] in (
+        item["detail"]["recipe"]["preferred_actions"] or []
+    )
 
 
 def test_freeze_disabled_by_default(client):

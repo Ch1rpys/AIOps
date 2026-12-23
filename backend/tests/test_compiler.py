@@ -69,12 +69,15 @@ def test_constraint_rejects_four_stops_and_stop_plus_pause():
         for service in ("demo-mysql", "demo-redis", "demo-app", "demo-nginx")
     ]
     assert legal(stops) is False
-    assert legal(
-        [
-            Primitive(kind="life", service="demo-mysql", verb="stop"),
-            Primitive(kind="life", service="demo-mysql", verb="pause"),
-        ]
-    ) is False
+    assert (
+        legal(
+            [
+                Primitive(kind="life", service="demo-mysql", verb="stop"),
+                Primitive(kind="life", service="demo-mysql", verb="pause"),
+            ]
+        )
+        is False
+    )
 
 
 def test_titles_describe_symptoms_not_root_cause_enum():

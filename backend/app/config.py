@@ -84,6 +84,24 @@ class Settings(BaseSettings):
     fault_confirmation_attempts: int = Field(default=3, ge=1, le=5)
     fault_confirmation_interval: float = Field(default=2, ge=0, le=5)
     log_lines: int = Field(default=60, ge=1, le=100)
+    # ---- 2.0 全链路扩展（告警/值班/会诊/复盘/演练/护照）----
+    alert_window_seconds: int = Field(default=30, ge=5, le=300)
+    sla_p1_seconds: int = Field(default=120, ge=5, le=3600)
+    sla_p2_seconds: int = Field(default=300, ge=5, le=7200)
+    sla_p3_seconds: int = Field(default=900, ge=5, le=14400)
+    council_enabled: bool = True
+    council_model: str = ""
+    council_max_calls: int = Field(default=6, ge=1, le=12)
+    council_timeout: int = Field(default=60, ge=5, le=180)
+    council_budget_seconds: int = Field(default=180, ge=10, le=900)
+    evaluation_council_timeout: int = Field(default=45, ge=5, le=180)
+    evaluation_council_max_calls: int = Field(default=6, ge=2, le=12)
+    evaluation_council_budget_seconds: int = Field(default=240, ge=30, le=900)
+    postmortem_model: str = ""
+    postmortem_timeout: int = Field(default=60, ge=5, le=180)
+    knowledge_top_k: int = Field(default=3, ge=0, le=6)
+    drill_poll_seconds: float = Field(default=1.0, ge=0.05, le=10)
+    passport_hmac_key: SecretStr = SecretStr("")
 
     @model_validator(mode="after")
     def evaluation_budget_covers_all_calls(self) -> "Settings":

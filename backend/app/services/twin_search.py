@@ -1,8 +1,7 @@
 """R 臂：影子里按目录穷尽/启发式搜索能把签名修回去的动作。不计模型正确率。"""
 
 from app.config import CHECK_IDS, DomainError, Settings
-from app.scenarios import SCENARIOS
-from app.schemas.domain import Scenario, now
+from app.schemas.domain import now
 from app.services.action_catalog import CATALOG
 from app.services.compiler.schema import Recipe
 from app.services.twin import TwinService

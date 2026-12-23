@@ -18,6 +18,8 @@ from app.schemas.domain import (
 class EvidenceAgent:
     def __init__(self, settings: Settings, docker: DockerController, probes: Probes):
         self.settings, self.docker, self.probes = settings, docker, probes
+        # 2.0：工作台采证时由 wiring 注入 KnowledgeService；盲诊 collect_domain 永不使用。
+        self.knowledge = None
 
     def redact(self, text: str) -> str:
         for secret in (

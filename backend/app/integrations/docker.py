@@ -271,7 +271,8 @@ class DockerController:
                 ]
             )
         else:
-            # 先断开再带 alias 连回。只 connect 不会补上 Compose 服务名，Docker DNS 会落到宿主机假 IP。
+            # 先断开再带 alias 连回。只 connect 不会补上 Compose 服务名，
+            # Docker DNS 会落到宿主机假 IP。
             try:
                 self._run(
                     [
@@ -312,11 +313,6 @@ class DockerController:
         return {"profile": profile, "exit_code": 0, "operation": "nginx_upstream"}
 
     def _reload_nginx(self) -> None:
-        snapshot = {}
-        try:
-            snapshot = self.snapshot()
-        except DomainError:
-            snapshot = {}
         try:
             self._run([*self.base, "exec", "-T", "demo-nginx", "nginx", "-s", "reload"])
         except DomainError:
@@ -331,7 +327,9 @@ class DockerController:
         self.world.app_mode_file.write_text(mode + "\n", encoding="utf-8")
         return {"mode": mode, "exit_code": 0, "operation": "app_mode"}
 
-    def update_resources(self, service: str, cpus: str | None = None, memory: str | None = None) -> dict:
+    def update_resources(
+        self, service: str, cpus: str | None = None, memory: str | None = None
+    ) -> dict:
         if service not in SERVICES:
             raise DomainError("BLOCKED", "拒绝未注册的资源或操作")
         arguments = ["docker", "--context", "default", "update"]
@@ -358,7 +356,9 @@ class DockerController:
             "exit_code": 0,
         }
 
-    def apply_netem(self, service: str, delay_ms: int | None = None, loss_pct: int | None = None) -> dict:
+    def apply_netem(
+        self, service: str, delay_ms: int | None = None, loss_pct: int | None = None
+    ) -> dict:
         if service not in SERVICES:
             raise DomainError("BLOCKED", "拒绝未注册的资源或操作")
         if delay_ms is not None and delay_ms not in NETEM_DELAYS_MS:

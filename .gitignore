@@ -20,6 +20,9 @@ id_ed25519
 *.sqlite-*
 *.sqlite3
 *.sqlite3-*
+# 比赛交付的空 schema 库与 SIL 演示库需要随文档一起提交；`data/` 运行库仍然忽略。
+!competition/database/*.sqlite3
+!competition/database/demo_data/*.sqlite3
 *.db
 *.db-*
 *.log
@@ -110,3 +113,6 @@ $RECYCLE.BIN/
 *.vhdx
 *.qcow2
 *.iso
+
+# 运行期文件锁（由 FileLock 创建/删除，不属于交付数据）
+competition/database/demo_data/platform.lock

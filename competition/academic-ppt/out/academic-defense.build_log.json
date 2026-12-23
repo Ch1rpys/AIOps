@@ -1,0 +1,164 @@
+{
+ "outline": "/Users/ch1rpy/Desktop/AIOps/competition/academic-ppt/outline.md",
+ "source_kind": "outline",
+ "output": "/Users/ch1rpy/Desktop/AIOps/competition/academic-ppt/out/academic-defense.pptx",
+ "scenario": "defense",
+ "theme": "academic_blue",
+ "pages": 24,
+ "slide_size": "13.3333x7.5",
+ "font_config": {
+  "heading": "微软雅黑",
+  "body": "微软雅黑",
+  "latin": "Arial"
+ },
+ "page_reports": [
+  {
+   "page_no": 1,
+   "type": "cover",
+   "warnings": [],
+   "title": null
+  },
+  {
+   "page_no": 2,
+   "type": "toc",
+   "warnings": [],
+   "title": "目录"
+  },
+  {
+   "page_no": 3,
+   "type": "background",
+   "warnings": [],
+   "title": "运维现场两难：不敢让 AI 直接修，只写总结又不够"
+  },
+  {
+   "page_no": 4,
+   "type": "two_col",
+   "warnings": [],
+   "title": "选题：谁用、原来怎么做、现在怎么做"
+  },
+  {
+   "page_no": 5,
+   "type": "framework",
+   "warnings": [],
+   "title": "一次 MySQL 故障：六步闭环，每一步都有门禁"
+  },
+  {
+   "page_no": 6,
+   "type": "method",
+   "warnings": [],
+   "title": "四权分立：判断、批准、执行、判决，彼此不越界"
+  },
+  {
+   "page_no": 7,
+   "type": "method",
+   "warnings": [],
+   "title": "证据约束的诊断：根因必须引用证据，输出必须过契约"
+  },
+  {
+   "page_no": 8,
+   "type": "method",
+   "warnings": [],
+   "title": "白名单内的规划：模型只选编号，执行前还要过四道门"
+  },
+  {
+   "page_no": 9,
+   "type": "method",
+   "warnings": [],
+   "title": "独立复测：谁来宣布“好了”？不是模型，是探针"
+  },
+  {
+   "page_no": 10,
+   "type": "method",
+   "warnings": [],
+   "title": "深度：影子世界、故障编译器与盲诊评测"
+  },
+  {
+   "page_no": 11,
+   "type": "method",
+   "warnings": [],
+   "title": "SIL 软件在环：没有 Docker 和密钥，也能诚实演示"
+  },
+  {
+   "page_no": 12,
+   "type": "method",
+   "warnings": [],
+   "title": "AIOps 2.0：从单工单闭环到全链路应急指挥"
+  },
+  {
+   "page_no": 13,
+   "type": "result_image",
+   "warnings": [],
+   "title": "真实工单停在等待审批，批准前环境零副作用"
+  },
+  {
+   "page_no": 14,
+   "type": "result_image",
+   "warnings": [],
+   "title": "修复对比：同轮双探针 PASS 才算恢复，失败也保留"
+  },
+  {
+   "page_no": 15,
+   "type": "result_image",
+   "warnings": [],
+   "title": "SIL 模式实拍：同一套状态机，口径写在最显眼处"
+  },
+  {
+   "page_no": 16,
+   "type": "result_chart",
+   "warnings": [],
+   "title": "测试覆盖：动作目录 64 条、场景 56 条，417 项全部通过"
+  },
+  {
+   "page_no": 17,
+   "type": "table_page",
+   "warnings": [],
+   "title": "交付与验证：每条比赛要求都有可核对的证据"
+  },
+  {
+   "page_no": 18,
+   "type": "discussion",
+   "warnings": [],
+   "title": "讨论：这套闭环为什么成立，边界又在哪里"
+  },
+  {
+   "page_no": 19,
+   "type": "conclusion",
+   "warnings": [],
+   "title": "结论：把处置做成可执行、可审计、可证伪的实验"
+  },
+  {
+   "page_no": 20,
+   "type": "limitation",
+   "warnings": [],
+   "title": "边界与下一步：先把闭环做可信，再把场景做大"
+  },
+  {
+   "page_no": 21,
+   "type": "thanks",
+   "warnings": [],
+   "title": null
+  },
+  {
+   "page_no": 22,
+   "type": "backup",
+   "warnings": [],
+   "title": "备份：评分维度与证据索引"
+  },
+  {
+   "page_no": 23,
+   "type": "backup",
+   "warnings": [],
+   "title": "备份：核心 10 表 + 2.0 的 12 表 + FTS，证据只追加，真值单独存"
+  },
+  {
+   "page_no": 24,
+   "type": "backup",
+   "warnings": [],
+   "title": "备份：现场演示的三手准备与常见故障"
+  }
+ ],
+ "build_warnings": [
+  "答辩骨架：核心结果（result_*）通常 5-8 页（F1）",
+  "答辩骨架：核心结果（result_*）通常 5-8 页（F1）"
+ ]
+}

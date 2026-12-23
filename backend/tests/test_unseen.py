@@ -2,12 +2,11 @@
 
 import pytest
 from app.config import DomainError
-from app.schemas.domain import Diagnosis
+from app.schemas.domain import Diagnosis, Scenario
 from app.services.compiler.canonical import canonical_recipe
 from app.services.compiler.schema import RecipeSignature
 from app.services.compiler.score import score_unseen
 from app.services.compiler.split import freeze_ids
-from app.schemas.domain import Scenario
 
 
 def _diagnosis(**extra) -> Diagnosis:

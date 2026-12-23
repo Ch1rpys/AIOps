@@ -18,7 +18,14 @@ const links = [
   { path: '/twin', label: '影子世界', icon: 'env' },
   { path: '/incidents', label: '故障记录与报告', icon: 'archive' },
   { path: '/evaluation', label: '盲诊评测', icon: 'evaluate' },
+  { path: '/command', label: '指挥中枢 · 大屏', icon: 'evaluate' },
+  { path: '/alerts', label: '告警聚合', icon: 'probe' },
+  { path: '/field', label: '现场端（手机）', icon: 'archive' },
+  { path: '/knowledge', label: '知识库 · 组织记忆', icon: 'archive' },
+  { path: '/drills', label: '混沌演练日', icon: 'evaluate' },
 ];
+
+const isFieldMode = computed(() => route.path === '/field');
 
 const workbenchPath = computed(() =>
   recent.value[0] ? `/incidents/${recent.value[0].id}` : '/incidents',
@@ -26,6 +33,12 @@ const workbenchPath = computed(() =>
 
 const breadcrumb = computed(() => {
   if (route.path.endsWith('/card')) return '修复对比';
+  if (route.path.endsWith('/decision-card')) return '可解释决策卡';
+  if (route.path === '/command') return '事故指挥中枢';
+  if (route.path === '/alerts') return '告警聚合';
+  if (route.path === '/field') return '现场端（手机）';
+  if (route.path === '/knowledge') return '知识库 · 组织记忆';
+  if (route.path === '/drills') return '混沌演练日';
   if (route.params.id) return '智能诊断工作台';
   if (route.path === '/environment') return route.query.tab === 'probes' ? '基线探针' : '环境管理';
   if (route.path === '/incidents') return '故障记录与报告';
@@ -56,8 +69,8 @@ watch(() => route.fullPath, loadRecent);
 </script>
 
 <template>
-  <div class="shell">
-    <aside class="sidebar">
+  <div class="shell" :class="{ 'field-mode': isFieldMode }">
+    <aside v-if="!isFieldMode" class="sidebar">
       <RouterLink to="/lab" class="brand-section" aria-label="AIOps 控制台">
         <AppLogo :size="28" />
         <div class="brand-info">
@@ -191,7 +204,7 @@ watch(() => route.fullPath, loadRecent);
     </aside>
 
     <div class="main-wrapper">
-      <header class="topbar">
+      <header v-if="!isFieldMode" class="topbar">
         <div class="topbar-breadcrumb">
           <RouterLink to="/lab">控制台</RouterLink>
           <span>/</span>

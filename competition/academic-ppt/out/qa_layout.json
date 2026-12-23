@@ -1,0 +1,39 @@
+{
+ "deck": "/Users/ch1rpy/Desktop/AIOps/competition/academic-ppt/out/academic-defense.pptx",
+ "qa_layout": {
+  "errors": [],
+  "warnings": [
+   {
+    "rule": "R09",
+    "page": 2,
+    "msg": "页面元素 12 个（>6，信息密度偏高）",
+    "fix_hint": "元素 >6：合并/删减要点，或拆页（单页信息密度守卫）"
+   },
+   {
+    "rule": "R09",
+    "page": 5,
+    "msg": "页面元素 15 个（>6，信息密度偏高）",
+    "fix_hint": "元素 >6：合并/删减要点，或拆页（单页信息密度守卫）"
+   },
+   {
+    "rule": "R10",
+    "page": 5,
+    "msg": "左缘疑似未对齐（差 0.08in）",
+    "fix_hint": "左缘不对齐（差 0.06-0.15in）：对齐到 BODY_L=0.6 或栏位起点"
+   },
+   {
+    "rule": "R09",
+    "page": 18,
+    "msg": "页面元素 8 个（>6，信息密度偏高）",
+    "fix_hint": "元素 >6：合并/删减要点，或拆页（单页信息密度守卫）"
+   }
+  ],
+  "infos": [],
+  "counts": {
+   "slides": 24,
+   "backup_pages": 3,
+   "errors": 0,
+   "warnings": 4
+  }
+ }
+}

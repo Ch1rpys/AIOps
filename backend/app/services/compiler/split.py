@@ -84,7 +84,9 @@ def load_calibrated(path: Path = CALIBRATED_PATH) -> list[Recipe]:
 def write_calibrated(recipes: list[Recipe], path: Path = CALIBRATED_PATH) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = [
-        json.dumps(recipe.model_dump(mode="json", exclude_none=True), ensure_ascii=False, sort_keys=True)
+        json.dumps(
+            recipe.model_dump(mode="json", exclude_none=True), ensure_ascii=False, sort_keys=True
+        )
         for recipe in sorted(recipes, key=lambda item: item.canonical_hash)
     ]
     path.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
@@ -121,7 +123,9 @@ def write_generated(recipes: list[Recipe], path: Path = GENERATED_PATH) -> None:
                 "id": recipe.id,
                 "canonical_hash": recipe.canonical_hash,
                 "title": recipe.title,
-                "primitives": [item.model_dump(mode="json", exclude_none=True) for item in recipe.primitives],
+                "primitives": [
+                    item.model_dump(mode="json", exclude_none=True) for item in recipe.primitives
+                ],
                 "recoverable": recipe.recoverable,
                 "negative": recipe.negative,
                 "poison": recipe.poison,

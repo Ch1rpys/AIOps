@@ -11,6 +11,7 @@ from sqlalchemy import (
     event,
     literal_column,
     select,
+    text,
 )
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
@@ -248,8 +249,206 @@ def _finish_abstain(bucket: dict) -> dict:
     }
 
 
-SCHEMA_VERSION = 4
-SUPPORTED_SCHEMA_VERSIONS = {0, 1, 2, 3, 4}
+class AlertRule(Base):
+    """告警规则（模拟或外部接入共用）：规则只描述信号，不直接动环境。"""
+
+    __tablename__ = "alert_rules"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    name: Mapped[str] = mapped_column(String)
+    source: Mapped[str] = mapped_column(String)
+    service: Mapped[str | None] = mapped_column(String, nullable=True)
+    signal: Mapped[str] = mapped_column(String)
+    threshold: Mapped[float] = mapped_column(Float, default=1.0)
+    window_s: Mapped[int] = mapped_column(Integer, default=30)
+    severity: Mapped[str] = mapped_column(String, default="P2")
+    suggested_scene: Mapped[str | None] = mapped_column(String, nullable=True)
+    enabled: Mapped[int] = mapped_column(Integer, default=1)
+    config_json: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class AlertRow(Base):
+    """单条告警按指纹去重：重复触发只累加 count，不新增行。"""
+
+    __tablename__ = "alerts"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    fingerprint: Mapped[str] = mapped_column(String, index=True)
+    rule_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    source: Mapped[str] = mapped_column(String)
+    service: Mapped[str | None] = mapped_column(String, nullable=True)
+    title: Mapped[str] = mapped_column(String)
+    summary: Mapped[str] = mapped_column(String, default="")
+    severity: Mapped[str] = mapped_column(String, default="P2")
+    status: Mapped[str] = mapped_column(String, default="FIRING")
+    count: Mapped[int] = mapped_column(Integer, default=1)
+    first_seen_at: Mapped[str] = mapped_column(String)
+    last_seen_at: Mapped[str] = mapped_column(String)
+    resolved_at: Mapped[str | None] = mapped_column(String, nullable=True)
+    group_id: Mapped[str | None] = mapped_column(String, index=True, nullable=True)
+    labels_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    raw_json: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class AlertGroup(Base):
+    """告警风暴塌缩后的工作组；只有带 suggest 场景的 OPEN 组才允许转工单。"""
+
+    __tablename__ = "alert_groups"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    group_key: Mapped[str] = mapped_column(String, index=True)
+    title: Mapped[str] = mapped_column(String)
+    service: Mapped[str | None] = mapped_column(String, nullable=True)
+    severity: Mapped[str] = mapped_column(String, default="P2")
+    status: Mapped[str] = mapped_column(String, default="OPEN")
+    alert_count: Mapped[int] = mapped_column(Integer, default=0)
+    rule_count: Mapped[int] = mapped_column(Integer, default=0)
+    first_seen_at: Mapped[str] = mapped_column(String, default="")
+    last_seen_at: Mapped[str] = mapped_column(String, default="")
+    suggested_scene: Mapped[str | None] = mapped_column(String, nullable=True)
+    incident_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    summary: Mapped[str] = mapped_column(String, default="")
+
+
+class OncallShift(Base):
+    __tablename__ = "oncall_shifts"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    role: Mapped[str] = mapped_column(String)
+    display_name: Mapped[str] = mapped_column(String)
+    starts_at: Mapped[str] = mapped_column(String)
+    ends_at: Mapped[str] = mapped_column(String)
+
+
+class IncidentAssignment(Base):
+    __tablename__ = "incident_assignments"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    incident_id: Mapped[str] = mapped_column(ForeignKey("incidents.id"), index=True)
+    assignee: Mapped[str] = mapped_column(String)
+    role: Mapped[str] = mapped_column(String, default="owner")
+    state: Mapped[str] = mapped_column(String, default="ASSIGNED")
+    assigned_at: Mapped[str] = mapped_column(String)
+    acked_at: Mapped[str | None] = mapped_column(String, nullable=True)
+    escalated_at: Mapped[str | None] = mapped_column(String, nullable=True)
+    sla_due_at: Mapped[str] = mapped_column(String)
+    note: Mapped[str] = mapped_column(String, default="")
+
+
+class CouncilSession(Base):
+    __tablename__ = "council_sessions"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    incident_id: Mapped[str] = mapped_column(ForeignKey("incidents.id"), index=True)
+    snapshot_hash: Mapped[str] = mapped_column(String)
+    snapshot_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String, default="RUNNING")
+    provider: Mapped[str] = mapped_column(String, default="")
+    model: Mapped[str] = mapped_column(String, default="")
+    roles_json: Mapped[list] = mapped_column(JSON, default=list)
+    opinions_json: Mapped[list] = mapped_column(JSON, default=list)
+    synthesis_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    verdict: Mapped[str | None] = mapped_column(String, nullable=True)
+    model_calls: Mapped[int] = mapped_column(Integer, default=0)
+    latency_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    token_usage_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[str] = mapped_column(String)
+    finished_at: Mapped[str | None] = mapped_column(String, nullable=True)
+
+
+class Postmortem(Base):
+    __tablename__ = "postmortems"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    incident_id: Mapped[str] = mapped_column(ForeignKey("incidents.id"), index=True)
+    status: Mapped[str] = mapped_column(String, default="DRAFT")
+    source: Mapped[str] = mapped_column(String, default="rule")
+    model: Mapped[str] = mapped_column(String, default="")
+    payload_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[str] = mapped_column(String)
+    updated_at: Mapped[str] = mapped_column(String)
+    published_at: Mapped[str | None] = mapped_column(String, nullable=True)
+
+
+class KnowledgeDoc(Base):
+    __tablename__ = "knowledge_docs"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    slug: Mapped[str] = mapped_column(String, index=True)
+    kind: Mapped[str] = mapped_column(String)
+    title: Mapped[str] = mapped_column(String)
+    content: Mapped[str] = mapped_column(String)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    status: Mapped[str] = mapped_column(String, default="ACTIVE")
+    scope: Mapped[str] = mapped_column(String, default="general")
+    tags_json: Mapped[list] = mapped_column(JSON, default=list)
+    source_ref: Mapped[str] = mapped_column(String, default="")
+    sha256: Mapped[str] = mapped_column(String, default="")
+    created_at: Mapped[str] = mapped_column(String)
+    updated_at: Mapped[str] = mapped_column(String)
+
+
+class KnowledgeProposal(Base):
+    __tablename__ = "knowledge_proposals"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    incident_id: Mapped[str] = mapped_column(String)
+    postmortem_id: Mapped[str] = mapped_column(String)
+    kind: Mapped[str] = mapped_column(String, default="runbook_patch")
+    target_doc_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    title: Mapped[str] = mapped_column(String)
+    proposed_content: Mapped[str] = mapped_column(String, default="")
+    rationale: Mapped[str] = mapped_column(String, default="")
+    status: Mapped[str] = mapped_column(String, default="PROPOSED")
+    created_at: Mapped[str] = mapped_column(String)
+    decided_at: Mapped[str | None] = mapped_column(String, nullable=True)
+    decided_by: Mapped[str | None] = mapped_column(String, nullable=True)
+
+
+class DrillTemplate(Base):
+    __tablename__ = "drill_templates"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    name: Mapped[str] = mapped_column(String)
+    description: Mapped[str] = mapped_column(String, default="")
+    steps_json: Mapped[list] = mapped_column(JSON, default=list)
+    builtin: Mapped[int] = mapped_column(Integer, default=1)
+    created_at: Mapped[str] = mapped_column(String)
+
+
+class DrillRun(Base):
+    __tablename__ = "drill_runs"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    template_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    name: Mapped[str] = mapped_column(String)
+    steps_json: Mapped[list] = mapped_column(JSON, default=list)
+    status: Mapped[str] = mapped_column(String, default="DRAFT")
+    current_step: Mapped[int] = mapped_column(Integer, default=0)
+    incident_ids_json: Mapped[list] = mapped_column(JSON, default=list)
+    started_at: Mapped[str | None] = mapped_column(String, nullable=True)
+    finished_at: Mapped[str | None] = mapped_column(String, nullable=True)
+    score_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    error_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[str] = mapped_column(String)
+
+
+class EvidencePassport(Base):
+    __tablename__ = "evidence_passports"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    incident_id: Mapped[str] = mapped_column(ForeignKey("incidents.id"), index=True)
+    record_count: Mapped[int] = mapped_column(Integer, default=0)
+    root_hash: Mapped[str] = mapped_column(String)
+    manifest_sha256: Mapped[str] = mapped_column(String)
+    manifest_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[str] = mapped_column(String)
+
+
+SCHEMA_VERSION = 5
+SUPPORTED_SCHEMA_VERSIONS = {0, 1, 2, 3, 4, 5}
+V5_TABLES = (
+    AlertRule,
+    AlertRow,
+    AlertGroup,
+    OncallShift,
+    IncidentAssignment,
+    CouncilSession,
+    Postmortem,
+    KnowledgeDoc,
+    KnowledgeProposal,
+    DrillTemplate,
+    DrillRun,
+    EvidencePassport,
+)
 
 
 class Store:
@@ -283,7 +482,11 @@ class Store:
                 version = 3
             if version == 3:
                 self.migrate_3_to_4(connection)
-                connection.exec_driver_sql(f"PRAGMA user_version={SCHEMA_VERSION}")
+                connection.exec_driver_sql("PRAGMA user_version=4")
+                version = 4
+            if version == 4:
+                self.migrate_4_to_5(connection)
+                connection.exec_driver_sql("PRAGMA user_version=5")
 
     @staticmethod
     def migrate_1_to_2(connection) -> None:
@@ -323,6 +526,23 @@ class Store:
         if "score_json" not in columns:
             connection.exec_driver_sql("ALTER TABLE evaluation_runs ADD COLUMN score_json JSON")
 
+    @staticmethod
+    def migrate_4_to_5(connection) -> None:
+        """v4 → v5：全链路指挥台新增表 + 知识库 FTS。只加表，不改旧表。"""
+        for model in V5_TABLES:
+            model.__table__.create(bind=connection, checkfirst=True)
+        # FTS5 虚表不能用 SQLAlchemy 模型表达；trigram 对中文更稳，不支持时回落默认分词。
+        try:
+            connection.exec_driver_sql(
+                "CREATE VIRTUAL TABLE IF NOT EXISTS knowledge_fts USING "
+                "fts5(doc_id UNINDEXED, title, body, tokenize='trigram')"
+            )
+        except Exception:
+            connection.exec_driver_sql(
+                "CREATE VIRTUAL TABLE IF NOT EXISTS knowledge_fts USING "
+                "fts5(doc_id UNINDEXED, title, body)"
+            )
+
     def session(self) -> Session:
         return Session(self.engine, expire_on_commit=False)
 
@@ -340,6 +560,14 @@ class Store:
             )
         )
         return record_id
+
+    def audit_max_rowid(self) -> int:
+        """实时流的 revision：audit_records 的最大 rowid（只追加，单调递增）。"""
+        with self.session() as session:
+            value = session.execute(
+                text("SELECT COALESCE(MAX(rowid), 0) FROM audit_records")
+            ).scalar()
+            return int(value or 0)
 
     def update(self, session: Session, item: Incident, status: Status, **detail: Any) -> None:
         item.status = status
@@ -771,7 +999,11 @@ class Store:
             if diagnosis.get("status") in {"BUDGET_EXCEEDED", "ERROR"}:
                 continue
             score = item.score_json or {}
-            if score.get("reason") == "SIGNATURE_DRIFT" or score.get("excluded") and score.get("reason") == "SIGNATURE_DRIFT":
+            if (
+                score.get("reason") == "SIGNATURE_DRIFT"
+                or score.get("excluded")
+                and score.get("reason") == "SIGNATURE_DRIFT"
+            ):
                 drift += 1
                 continue
             if score.get("excluded"):
@@ -814,7 +1046,9 @@ class Store:
             payload = {
                 "canonical_hash": recipe.canonical_hash,
                 "body_json": recipe.model_dump(mode="json", exclude={"signature"}),
-                "signature_json": recipe.signature.model_dump(mode="json") if recipe.signature else None,
+                "signature_json": recipe.signature.model_dump(mode="json")
+                if recipe.signature
+                else None,
                 "holdout": int(bool(recipe.holdout)),
                 "canonical_scene": recipe.canonical_scene,
                 "calibrated_at": recipe.calibrated_at,
@@ -843,7 +1077,9 @@ class Store:
                 data["signature"] = row.signature_json
             return parse_recipe(data)
 
-    def list_recipes(self, holdout: bool | None = None, limit: int = 100, offset: int = 0) -> list[dict]:
+    def list_recipes(
+        self, holdout: bool | None = None, limit: int = 100, offset: int = 0
+    ) -> list[dict]:
         with self.session() as session:
             query = select(RecipeRow).order_by(RecipeRow.id)
             if holdout is True:
@@ -891,10 +1127,12 @@ class Store:
         except DomainError:
             enumerated = None
         return {
-            "recipe_pool_size": len(file_pool) if file_pool else (len(calibrated) if calibrated else None),
-            "holdout_size": holdout_file if holdout_file is not None else (
-                holdout_rows if rows else None
-            ),
+            "recipe_pool_size": len(file_pool)
+            if file_pool
+            else (len(calibrated) if calibrated else None),
+            "holdout_size": holdout_file
+            if holdout_file is not None
+            else (holdout_rows if rows else None),
             "enumerated_size": enumerated,
             "total_rows": len(rows),
         }

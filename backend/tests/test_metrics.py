@@ -72,10 +72,9 @@ def test_summary_notes_state_the_honesty_limits(client):
 
 
 def test_r_arm_pollution_note_when_planner_context_enabled(tmp_path, world):
-    from fastapi.testclient import TestClient
-
     from app.config import Settings
     from app.main import create_app
+    from fastapi.testclient import TestClient
 
     settings = Settings(
         _env_file=None,

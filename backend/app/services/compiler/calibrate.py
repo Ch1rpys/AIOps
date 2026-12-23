@@ -8,7 +8,6 @@ from app.services.compiler.apply import undo_recipe
 from app.services.compiler.primitives import prior_affected_services, prior_failing_checks
 from app.services.compiler.schema import Recipe, RecipeSignature
 from app.services.compiler.titles import title_from_checks
-from app.services.lab import lab_baseline
 
 
 def signature_from_probes(probes, primitives) -> RecipeSignature:
@@ -74,7 +73,11 @@ def calibrate_recipe(twin, recipe: Recipe) -> Recipe:
             raise DomainError("RECIPE_INVALID", "非负例校准后没有任何失败探针", 409)
         recipe.signature = signature
         recipe.calibrated_at = signature.calibrated_at
-        recipe.title = title_from_checks(signature.failing_checks) if signature.failing_checks else recipe.title
+        recipe.title = (
+            title_from_checks(signature.failing_checks)
+            if signature.failing_checks
+            else recipe.title
+        )
         recipe.dirty = False
         recipe.unsupported = False
         return recipe

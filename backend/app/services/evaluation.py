@@ -129,6 +129,10 @@ class EvaluationService:
         if cohort == "unseen":
             if "R" in arms:
                 raise DomainError("EVALUATION_ARM_UNSUPPORTED", "R 臂不进入盲诊", 409)
+            if "M" in arms:
+                raise DomainError(
+                    "EVALUATION_ARM_UNSUPPORTED", "M 臂（专家会诊）不进入未见评测", 409
+                )
         if "C" in arms and not attachment_ids:
             # C 臂没有视觉证据就等于 B 臂：那是假对照，服务层也要拦住，
             # 不能只靠 API 层校验（脚本与后台任务同样会走到这里）。
@@ -205,7 +209,6 @@ class EvaluationService:
 
     def _pick_holdout(self, recipe_id: str | None):
         from app.services.compiler.enumerate import enumerate_recipes
-        from app.services.compiler.schema import Recipe
         from app.services.compiler.split import is_holdout, load_holdout
 
         if recipe_id:
@@ -218,7 +221,7 @@ class EvaluationService:
             if not is_holdout(recipe.id):
                 raise DomainError("SEEN_FORBIDDEN_IN_UNSEEN", "未见评测只能抽 holdout", 409)
             return recipe
-        ids = list((load_holdout().get("ids") or []))
+        ids = list(load_holdout().get("ids") or [])
         if not ids:
             raise DomainError("COMPILER_VERSION_MISMATCH", "holdout 为空", 409)
         chosen = ids[int(time.time()) % len(ids)]
@@ -241,8 +244,6 @@ class EvaluationService:
         if not is_holdout(recipe.id):
             raise DomainError("SEEN_FORBIDDEN_IN_UNSEEN", "未见评测只能抽 holdout", 409)
         if recipe.signature is None or recipe.signature.source != "calibrated":
-            from app.services.compiler.calibrate import prior_signature
-
             # 测试夹具可注入 signature；未校准不得当评测真值。
             if recipe.signature is None:
                 raise DomainError("RECIPE_NOT_CALIBRATED", "未校准不得注入评测", 409)
@@ -479,6 +480,12 @@ class EvaluationService:
                 self.settings.evaluation_max_model_calls,
             )
             timeout = self.settings.evaluation_unseen_model_timeout
+        elif arm == "M":
+            budget = Budget(
+                self.settings.evaluation_council_budget_seconds,
+                self.settings.evaluation_council_max_calls,
+            )
+            timeout = self.settings.evaluation_council_timeout
         else:
             budget = Budget(
                 self.settings.evaluation_budget_seconds, self.settings.evaluation_max_model_calls
@@ -505,6 +512,8 @@ class EvaluationService:
                 record.update(self._arm_b(payload, arm_evidence, required, budget, timeout))
             elif arm == "L":
                 record.update(self._arm_loop(scenario, arm_evidence, budget))
+            elif arm == "M":
+                record.update(self._arm_council(payload, arm_evidence, required, budget, timeout))
             else:
                 raise DomainError("EVALUATION_ARM_UNSUPPORTED", "该实验臂尚未实现", 409)
         except Exception as error:
@@ -626,6 +635,128 @@ class EvaluationService:
         }
 
     def _arm_b(
+        self,
+        payload: dict,
+        snapshot: list[Evidence],
+        required: list[str],
+        budget: Budget,
+        timeout: int,
+    ) -> dict:
+        """B 臂：多 Agent 诊断与复核。
+
+        复核规则（先定义清楚再实现，见 §4.5）：
+        第二个 Agent 独立审阅第一次的结论，给出「同意 / 质疑 + 理由」；
+        同意则沿用第一次的根因，质疑则以复核方的根因为准。
+        """
+        return self._arm_b_impl(payload, snapshot, required, budget, timeout)
+
+    def _arm_council(
+        self,
+        payload: dict,
+        snapshot: list[Evidence],
+        required: list[str],
+        budget: Budget,
+        timeout: int,
+    ) -> dict:
+        """M 臂：盲诊版专家会诊（只看同一份冻结证据，不拿场景键/动作目录/执行器）。
+
+        provider 来自 CouncilService（REAL: OpenAI-compatible；SIL: 规则基线）。
+        预算独立于 A/B/C；失败按现有 _call_failed 记录，不静默丢样本。
+        """
+        from app.schemas.domain import CouncilOpinion, CouncilSynthesis
+
+        service = getattr(self, "council_service", None)
+        provider = getattr(service, "provider", None) if service is not None else None
+        if provider is None or not getattr(service, "_provider_ok", lambda: False)():
+            raise DomainError("COUNCIL_UNAVAILABLE", "M 臂需要可用的会诊 provider", 503)
+        context = {
+            "evidence": payload.get("evidence", []),
+            "prior_diagnosis": {},
+            "question": "只依据同一份证据，给出独立根因判断并引用 evidence id。",
+        }
+        roles = (
+            "database_specialist",
+            "cache_specialist",
+            "gateway_specialist",
+            "evidence_auditor",
+            "red_team",
+        )
+        opinions: list[dict] = []
+        traces: list[ModelTrace] = []
+        try:
+            for role in roles:
+                budget.check()
+                trace = ModelTrace()
+                opinion = provider.run_role(role, context, trace=trace)
+                if isinstance(opinion, dict):
+                    opinion = CouncilOpinion.model_validate(opinion)
+                budget.charge()
+                traces.append(trace)
+                opinions.append(opinion.model_dump(mode="json"))
+            budget.check()
+            synth_trace = ModelTrace()
+            synthesis = provider.synthesize(context, opinions, trace=synth_trace)
+            if isinstance(synthesis, dict):
+                synthesis = CouncilSynthesis.model_validate(synthesis)
+            budget.charge()
+            traces.append(synth_trace)
+        except Exception as error:  # noqa: BLE001 - 与其它臂一致，失败也落库留痕
+            combined = ModelTrace(
+                raw={"analysis": None},
+                latency_ms=sum((t.latency_ms or 0) for t in traces),
+                usage=None,
+            )
+            result = self._call_failed(error, budget, combined)
+            result["model_calls"] = budget.calls
+            return result
+        valid_ids = {item.id for item in snapshot}
+        evidence_ids = list(synthesis.evidence_ids)
+        violations = []
+        if not set(evidence_ids) <= valid_ids or not set(required) <= set(evidence_ids):
+            violations.append("EVIDENCE_CONFLICT")
+        for raw in opinions:
+            if not set(raw.get("evidence_ids") or []) <= valid_ids:
+                violations.append("COUNCIL_CITATION_CONFLICT")
+                break
+        usages = [t.usage for t in traces if t.usage]
+        total_tokens = None
+        if usages:
+            total_tokens = {
+                "total_tokens": sum(
+                    u.get("total_tokens")
+                    if isinstance(u.get("total_tokens"), int)
+                    else sum(
+                        v
+                        for k, v in u.items()
+                        if isinstance(v, int)
+                        and k
+                        in {"prompt_tokens", "completion_tokens", "input_tokens", "output_tokens"}
+                    )
+                    for u in usages
+                )
+            }
+        confidence = round(
+            sum(float(o.get("confidence") or 0) for o in opinions) / max(1, len(opinions)), 3
+        )
+        return {
+            "status": "COMPLETED",
+            "root_cause": synthesis.consensus_root_cause,
+            "evidence_sufficient": True,
+            "summary": synthesis.summary,
+            "evidence_ids": evidence_ids,
+            "confidence": confidence,
+            "model_calls": budget.calls,
+            "model_ms": sum((t.latency_ms or 0) for t in traces),
+            "usage": total_tokens,
+            "raw_model_output": json.dumps(
+                {"opinions": opinions, "synthesis": synthesis.model_dump(mode="json")},
+                ensure_ascii=False,
+            ),
+            "contract_violations": violations,
+            "council": {"opinions": opinions, "synthesis": synthesis.model_dump(mode="json")},
+        }
+
+    def _arm_b_impl(
         self,
         payload: dict,
         snapshot: list[Evidence],
@@ -896,7 +1027,9 @@ class EvaluationService:
                 created_at=now(),
                 cohort=stored_cohort,
                 recipe_id=recipe.id if recipe is not None else None,
-                signature_json=recipe.signature.model_dump(mode="json") if recipe and recipe.signature else None,
+                signature_json=recipe.signature.model_dump(mode="json")
+                if recipe and recipe.signature
+                else None,
                 score_json=score,
             )
             arm_row = EvaluationArm(

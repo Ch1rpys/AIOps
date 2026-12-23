@@ -1,0 +1,238 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;padding:0;background:#f8fafc;} svg{display:block}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="1620" height="1130" viewBox="0 0 1620 1130" font-family="PingFang SC, Microsoft YaHei, Arial, sans-serif">
+<rect width="1620" height="1130" fill="#f8fafc"/>
+<text x="40" y="54" font-size="30" font-weight="700" fill="#0f172a">AIOps 平台数据库 ER 图 · 核心 10 表</text>
+<text x="40" y="84" font-size="16" fill="#475569">SQLite · user_version = 5 · 核心 10 表（2.0 扩展 12 表 + knowledge_fts 见 er-diagram-v5-operations.png）· 实线 = 外键；虚线 = 逻辑关联</text>
+<rect x="1120" y="36" width="460" height="62" rx="10" fill="#0f172a"/>
+<text x="1140" y="60" font-size="15" font-weight="600" fill="#e2e8f0">四权分立的数据底座</text>
+<text x="1140" y="84" font-size="13" fill="#94a3b8">证据只追加 · 审批有回执 · 复测有采样 · 真值单独存</text>
+<path d="M 250 470 L 250 373" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+<path d="M 460 732 L 518 732 L 518 330 L 466 330" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+<path d="M 1030 340 L 1082 340 L 1082 250 L 1134 250" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow-amber)" stroke-dasharray="7 5"/>
+<path d="M 1350 420 L 1350 347" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow-amber)" stroke-dasharray="7 5"/>
+<path d="M 800 560 L 800 399" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow-amber)" stroke-dasharray="7 5"/>
+<path d="M 1350 760 L 1350 643" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow-amber)" stroke-dasharray="7 5"/>
+<path d="M 1140 533 L 1062 533 L 1062 300 L 1036 300" fill="none" stroke="#d97706" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-amber)" stroke-dasharray="5 4"/>
+<rect x="118" y="405" width="52" height="24" rx="12" fill="#dbeafe"/><text x="144" y="422" font-size="13" font-weight="600" fill="#1d4ed8" text-anchor="middle">1 : 0..1</text>
+<rect x="468" y="306" width="52" height="24" rx="12" fill="#dbeafe"/><text x="494" y="323" font-size="13" font-weight="600" fill="#1d4ed8" text-anchor="middle">1 : N</text>
+<rect x="948" y="360" width="76" height="24" rx="12" fill="#fef3c7"/><text x="986" y="377" font-size="12" font-weight="600" fill="#92400e" text-anchor="middle">同快照对照</text>
+<rect x="40" y="150" width="420" height="204" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 40 160 Q 40 150 50 150 L 450 150 Q 460 150 460 160 L 460 192 L 40 192 Z" fill="#0f172a"/>
+<text x="54" y="178" font-size="18" font-weight="700" fill="#f8fafc">incidents</text>
+<text x="54" y="210" font-size="14.5" font-weight="600" fill="#0f172a">id</text>
+<text x="446" y="210" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="78.8" y="197" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="84.8" y="210" font-size="11" fill="#1d4ed8">PK</text>
+<rect x="41" y="217" width="418" height="25" fill="#f8fafc"/>
+<text x="54" y="235" font-size="14.5" font-weight="600" fill="#0f172a">scenario_key</text>
+<text x="446" y="235" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<text x="54" y="260" font-size="14.5" font-weight="600" fill="#0f172a">mode</text>
+<text x="446" y="260" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="95.6" y="247" width="120.6" height="17" rx="4" fill="#e2e8f0"/>
+<text x="101.6" y="260" font-size="11" fill="#475569">REAL/SIL/TEST</text>
+<rect x="41" y="267" width="418" height="25" fill="#f8fafc"/>
+<text x="54" y="285" font-size="14.5" font-weight="600" fill="#0f172a">status</text>
+<text x="446" y="285" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<text x="54" y="310" font-size="14.5" font-weight="600" fill="#0f172a">detail</text>
+<text x="446" y="310" font-size="12.5" fill="#64748b" text-anchor="end">JSON</text>
+<rect x="112.4" y="297" width="79.6" height="17" rx="4" fill="#e2e8f0"/>
+<text x="118.4" y="310" font-size="11" fill="#475569">诊断·计划·复测</text>
+<rect x="41" y="317" width="418" height="25" fill="#f8fafc"/>
+<text x="54" y="335" font-size="14.5" font-weight="600" fill="#0f172a">created_at / updated_at</text>
+<text x="446" y="335" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="40" y="470" width="420" height="104" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 40 480 Q 40 470 50 470 L 450 470 Q 460 470 460 480 L 460 512 L 40 512 Z" fill="#0f172a"/>
+<text x="54" y="498" font-size="18" font-weight="700" fill="#f8fafc">lab_lease</text>
+<text x="54" y="530" font-size="14.5" font-weight="600" fill="#0f172a">id</text>
+<text x="446" y="530" font-size="12.5" fill="#64748b" text-anchor="end">INTEGER</text>
+<rect x="78.8" y="517" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="84.8" y="530" font-size="11" fill="#1d4ed8">PK</text>
+<rect x="41" y="537" width="418" height="25" fill="#f8fafc"/>
+<text x="54" y="555" font-size="14.5" font-weight="600" fill="#0f172a">incident_id</text>
+<text x="446" y="555" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="154.40000000000003" y="542" width="153.39999999999998" height="17" rx="4" fill="#dbeafe"/>
+<text x="160.40000000000003" y="555" font-size="11" fill="#1d4ed8">FK → incidents.id</text>
+<rect x="40" y="650" width="420" height="154" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 40 660 Q 40 650 50 650 L 450 650 Q 460 650 460 660 L 460 692 L 40 692 Z" fill="#0f172a"/>
+<text x="54" y="678" font-size="18" font-weight="700" fill="#f8fafc">audit_records</text>
+<text x="54" y="710" font-size="14.5" font-weight="600" fill="#0f172a">id</text>
+<text x="446" y="710" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="78.8" y="697" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="84.8" y="710" font-size="11" fill="#1d4ed8">PK</text>
+<rect x="41" y="717" width="418" height="25" fill="#f8fafc"/>
+<text x="54" y="735" font-size="14.5" font-weight="600" fill="#0f172a">incident_id</text>
+<text x="446" y="735" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="154.40000000000003" y="722" width="153.39999999999998" height="17" rx="4" fill="#dbeafe"/>
+<text x="160.40000000000003" y="735" font-size="11" fill="#1d4ed8">FK → incidents.id</text>
+<text x="54" y="760" font-size="14.5" font-weight="600" fill="#0f172a">kind</text>
+<text x="446" y="760" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="95.6" y="747" width="128.79999999999998" height="17" rx="4" fill="#e2e8f0"/>
+<text x="101.6" y="760" font-size="11" fill="#475569">证据/步骤/审批/执行/复测</text>
+<rect x="41" y="767" width="418" height="25" fill="#f8fafc"/>
+<text x="54" y="785" font-size="14.5" font-weight="600" fill="#0f172a">payload</text>
+<text x="446" y="785" font-size="12.5" fill="#64748b" text-anchor="end">JSON</text>
+<rect x="120.8" y="772" width="38.599999999999994" height="17" rx="4" fill="#e2e8f0"/>
+<text x="126.8" y="785" font-size="11" fill="#475569">只追加</text>
+<rect x="40" y="880" width="420" height="154" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 40 890 Q 40 880 50 880 L 450 880 Q 460 880 460 890 L 460 922 L 40 922 Z" fill="#0f172a"/>
+<text x="54" y="908" font-size="18" font-weight="700" fill="#f8fafc">request_receipts</text>
+<text x="54" y="940" font-size="14.5" font-weight="600" fill="#0f172a">key</text>
+<text x="446" y="940" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="87.2" y="927" width="178.0" height="17" rx="4" fill="#dbeafe"/>
+<text x="93.2" y="940" font-size="11" fill="#1d4ed8">PK · Idempotency-Key</text>
+<rect x="41" y="947" width="418" height="25" fill="#f8fafc"/>
+<text x="54" y="965" font-size="14.5" font-weight="600" fill="#0f172a">scope</text>
+<text x="446" y="965" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<text x="54" y="990" font-size="14.5" font-weight="600" fill="#0f172a">fingerprint</text>
+<text x="446" y="990" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="154.40000000000003" y="977" width="137.0" height="17" rx="4" fill="#e2e8f0"/>
+<text x="160.40000000000003" y="990" font-size="11" fill="#475569">同 key 不同体 → 409</text>
+<rect x="41" y="997" width="418" height="25" fill="#f8fafc"/>
+<text x="54" y="1015" font-size="14.5" font-weight="600" fill="#0f172a">response</text>
+<text x="446" y="1015" font-size="12.5" fill="#64748b" text-anchor="end">JSON</text>
+<rect x="600" y="150" width="430" height="229" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 600 160 Q 600 150 610 150 L 1020 150 Q 1030 150 1030 160 L 1030 192 L 600 192 Z" fill="#0f172a"/>
+<text x="614" y="178" font-size="18" font-weight="700" fill="#f8fafc">evaluation_runs</text>
+<text x="614" y="210" font-size="14.5" font-weight="600" fill="#0f172a">id</text>
+<text x="1016" y="210" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="638.8" y="197" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="644.8" y="210" font-size="11" fill="#1d4ed8">PK</text>
+<rect x="601" y="217" width="428" height="25" fill="#f8fafc"/>
+<text x="614" y="235" font-size="14.5" font-weight="600" fill="#0f172a">arm</text>
+<text x="1016" y="235" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="647.2" y="222" width="186.2" height="17" rx="4" fill="#e2e8f0"/>
+<text x="653.2" y="235" font-size="11" fill="#475569">A / B / C / L / R / M</text>
+<text x="614" y="260" font-size="14.5" font-weight="600" fill="#0f172a">cohort</text>
+<text x="1016" y="260" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="672.4" y="247" width="112.39999999999999" height="17" rx="4" fill="#e2e8f0"/>
+<text x="678.4" y="260" font-size="11" fill="#475569">standard / …</text>
+<rect x="601" y="267" width="428" height="25" fill="#f8fafc"/>
+<text x="614" y="285" font-size="14.5" font-weight="600" fill="#0f172a">truth_scenario</text>
+<text x="1016" y="285" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="739.6" y="272" width="46.8" height="17" rx="4" fill="#e2e8f0"/>
+<text x="745.6" y="285" font-size="11" fill="#475569">真值隔离</text>
+<text x="614" y="310" font-size="14.5" font-weight="600" fill="#0f172a">snapshot_hash</text>
+<text x="1016" y="310" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="731.2" y="297" width="34" height="17" rx="4" fill="#e2e8f0"/>
+<text x="737.2" y="310" font-size="11" fill="#475569">索引</text>
+<rect x="601" y="317" width="428" height="25" fill="#f8fafc"/>
+<text x="614" y="335" font-size="14.5" font-weight="600" fill="#0f172a">recipe_id</text>
+<text x="1016" y="335" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="697.6" y="322" width="112.39999999999999" height="17" rx="4" fill="#fef3c7"/>
+<text x="703.6" y="335" font-size="11" fill="#92400e">⇢ recipes.id</text>
+<text x="614" y="360" font-size="14.5" font-weight="600" fill="#0f172a">score_json</text>
+<text x="1016" y="360" font-size="12.5" fill="#64748b" text-anchor="end">JSON</text>
+<rect x="600" y="560" width="430" height="154" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 600 570 Q 600 560 610 560 L 1020 560 Q 1030 560 1030 570 L 1030 602 L 600 602 Z" fill="#0f172a"/>
+<text x="614" y="588" font-size="18" font-weight="700" fill="#f8fafc">evaluation_arms</text>
+<text x="614" y="620" font-size="14.5" font-weight="600" fill="#0f172a">id</text>
+<text x="1016" y="620" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="638.8" y="607" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="644.8" y="620" font-size="11" fill="#1d4ed8">PK</text>
+<rect x="601" y="627" width="428" height="25" fill="#f8fafc"/>
+<text x="614" y="645" font-size="14.5" font-weight="600" fill="#0f172a">snapshot_hash</text>
+<text x="1016" y="645" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="731.2" y="632" width="153.39999999999998" height="17" rx="4" fill="#fef3c7"/>
+<text x="737.2" y="645" font-size="11" fill="#92400e">⇢ evaluation_runs</text>
+<text x="614" y="670" font-size="14.5" font-weight="600" fill="#0f172a">arm</text>
+<text x="1016" y="670" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="601" y="677" width="428" height="25" fill="#f8fafc"/>
+<text x="614" y="695" font-size="14.5" font-weight="600" fill="#0f172a">model / prompt_version</text>
+<text x="1016" y="695" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="600" y="840" width="430" height="129" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 600 850 Q 600 840 610 840 L 1020 840 Q 1030 840 1030 850 L 1030 882 L 600 882 Z" fill="#0f172a"/>
+<text x="614" y="868" font-size="18" font-weight="700" fill="#f8fafc">evaluation_lease</text>
+<text x="614" y="900" font-size="14.5" font-weight="600" fill="#0f172a">id</text>
+<text x="1016" y="900" font-size="12.5" fill="#64748b" text-anchor="end">INTEGER</text>
+<rect x="638.8" y="887" width="63.199999999999996" height="17" rx="4" fill="#dbeafe"/>
+<text x="644.8" y="900" font-size="11" fill="#1d4ed8">PK（单行）</text>
+<rect x="601" y="907" width="428" height="25" fill="#f8fafc"/>
+<text x="614" y="925" font-size="14.5" font-weight="600" fill="#0f172a">holder</text>
+<text x="1016" y="925" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<text x="614" y="950" font-size="14.5" font-weight="600" fill="#0f172a">acquired_at</text>
+<text x="1016" y="950" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="1140" y="150" width="420" height="179" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 1140 160 Q 1140 150 1150 150 L 1550 150 Q 1560 150 1560 160 L 1560 192 L 1140 192 Z" fill="#0f172a"/>
+<text x="1154" y="178" font-size="18" font-weight="700" fill="#f8fafc">recipes</text>
+<text x="1154" y="210" font-size="14.5" font-weight="600" fill="#0f172a">id</text>
+<text x="1546" y="210" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="1178.8" y="197" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="1184.8" y="210" font-size="11" fill="#1d4ed8">PK</text>
+<rect x="1141" y="217" width="418" height="25" fill="#f8fafc"/>
+<text x="1154" y="235" font-size="14.5" font-weight="600" fill="#0f172a">canonical_hash</text>
+<text x="1546" y="235" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="1279.6000000000001" y="222" width="63.199999999999996" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1285.6000000000001" y="235" font-size="11" fill="#475569">UNIQUE</text>
+<text x="1154" y="260" font-size="14.5" font-weight="600" fill="#0f172a">holdout</text>
+<text x="1546" y="260" font-size="12.5" fill="#64748b" text-anchor="end">INTEGER</text>
+<rect x="1220.8" y="247" width="79.6" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1226.8" y="260" font-size="11" fill="#475569">1 = 冻结考题</text>
+<rect x="1141" y="267" width="418" height="25" fill="#f8fafc"/>
+<text x="1154" y="285" font-size="14.5" font-weight="600" fill="#0f172a">canonical_scene</text>
+<text x="1546" y="285" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<text x="1154" y="310" font-size="14.5" font-weight="600" fill="#0f172a">signature_json</text>
+<text x="1546" y="310" font-size="12.5" fill="#64748b" text-anchor="end">JSON</text>
+<rect x="1279.6000000000001" y="297" width="46.8" height="17" rx="4" fill="#e2e8f0"/>
+<text x="1285.6000000000001" y="310" font-size="11" fill="#475569">校准签名</text>
+<rect x="1140" y="420" width="420" height="204" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 1140 430 Q 1140 420 1150 420 L 1550 420 Q 1560 420 1560 430 L 1560 462 L 1140 462 Z" fill="#0f172a"/>
+<text x="1154" y="448" font-size="18" font-weight="700" fill="#f8fafc">twin_trials</text>
+<text x="1154" y="480" font-size="14.5" font-weight="600" fill="#0f172a">id</text>
+<text x="1546" y="480" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="1178.8" y="467" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="1184.8" y="480" font-size="11" fill="#1d4ed8">PK</text>
+<rect x="1141" y="487" width="418" height="25" fill="#f8fafc"/>
+<text x="1154" y="505" font-size="14.5" font-weight="600" fill="#0f172a">incident_id</text>
+<text x="1546" y="505" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="1254.4" y="492" width="128.79999999999998" height="17" rx="4" fill="#fef3c7"/>
+<text x="1260.4" y="505" font-size="11" fill="#92400e">⇢ incidents.id</text>
+<text x="1154" y="530" font-size="14.5" font-weight="600" fill="#0f172a">recipe_id</text>
+<text x="1546" y="530" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="1237.6" y="517" width="112.39999999999999" height="17" rx="4" fill="#fef3c7"/>
+<text x="1243.6" y="530" font-size="11" fill="#92400e">⇢ recipes.id</text>
+<rect x="1141" y="537" width="418" height="25" fill="#f8fafc"/>
+<text x="1154" y="555" font-size="14.5" font-weight="600" fill="#0f172a">evaluation_run_id</text>
+<text x="1546" y="555" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="1304.8" y="542" width="178.0" height="17" rx="4" fill="#fef3c7"/>
+<text x="1310.8" y="555" font-size="11" fill="#92400e">⇢ evaluation_runs.id</text>
+<text x="1154" y="580" font-size="14.5" font-weight="600" fill="#0f172a">action_id</text>
+<text x="1546" y="580" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="1141" y="587" width="418" height="25" fill="#f8fafc"/>
+<text x="1154" y="605" font-size="14.5" font-weight="600" fill="#0f172a">before_json / after_json</text>
+<text x="1546" y="605" font-size="12.5" fill="#64748b" text-anchor="end">JSON</text>
+<rect x="1140" y="760" width="420" height="204" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<path d="M 1140 770 Q 1140 760 1150 760 L 1550 760 Q 1560 760 1560 770 L 1560 802 L 1140 802 Z" fill="#0f172a"/>
+<text x="1154" y="788" font-size="18" font-weight="700" fill="#f8fafc">twin_certificates</text>
+<text x="1154" y="820" font-size="14.5" font-weight="600" fill="#0f172a">id</text>
+<text x="1546" y="820" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="1178.8" y="807" width="34" height="17" rx="4" fill="#dbeafe"/>
+<text x="1184.8" y="820" font-size="11" fill="#1d4ed8">PK</text>
+<rect x="1141" y="827" width="418" height="25" fill="#f8fafc"/>
+<text x="1154" y="845" font-size="14.5" font-weight="600" fill="#0f172a">incident_id</text>
+<text x="1546" y="845" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="1254.4" y="832" width="128.79999999999998" height="17" rx="4" fill="#fef3c7"/>
+<text x="1260.4" y="845" font-size="11" fill="#92400e">⇢ incidents.id</text>
+<text x="1154" y="870" font-size="14.5" font-weight="600" fill="#0f172a">trial_id</text>
+<text x="1546" y="870" font-size="12.5" fill="#64748b" text-anchor="end">VARCHAR</text>
+<rect x="1229.2" y="857" width="145.2" height="17" rx="4" fill="#fef3c7"/>
+<text x="1235.2" y="870" font-size="11" fill="#92400e">⇢ twin_trials.id</text>
+<rect x="1141" y="877" width="418" height="25" fill="#f8fafc"/>
+<text x="1154" y="895" font-size="14.5" font-weight="600" fill="#0f172a">predicted_json</text>
+<text x="1546" y="895" font-size="12.5" fill="#64748b" text-anchor="end">JSON</text>
+<text x="1154" y="920" font-size="14.5" font-weight="600" fill="#0f172a">observed_json</text>
+<text x="1546" y="920" font-size="12.5" fill="#64748b" text-anchor="end">JSON</text>
+<rect x="1141" y="927" width="418" height="25" fill="#f8fafc"/>
+<text x="1154" y="945" font-size="14.5" font-weight="600" fill="#0f172a">match_rate</text>
+<text x="1546" y="945" font-size="12.5" fill="#64748b" text-anchor="end">FLOAT</text>
+<rect x="40" y="1036" width="1520" height="80" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+<line x1="60" y1="1062" x2="110" y2="1062" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrow-blue)"/>
+<text x="120" y="1067" font-size="13.5" fill="#334155">数据库外键（PRAGMA foreign_keys=ON）</text>
+<line x1="380" y1="1062" x2="430" y2="1062" stroke="#d97706" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#arrow-amber)"/>
+<text x="440" y="1067" font-size="13.5" fill="#334155">应用层逻辑关联（无外键约束，写入时由服务校验；部分长线为避让未画全）</text>
+<text x="60" y="1098" font-size="13" fill="#475569">注：twin_trials.incident_id、twin_certificates.incident_id 逻辑指向 incidents.id；evaluation_lease 与 request_receipts 是独立表，无外键。</text>
+<defs>
+<marker id="arrow-blue" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#2563eb"/></marker>
+<marker id="arrow-amber" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#d97706"/></marker>
+</defs>
+</svg></body></html>

@@ -49,7 +49,9 @@ def signature_scores(diagnosis: Diagnosis, signature: RecipeSignature) -> dict:
     recall = (len(claimed_set & failing) / len(failing)) if failing else None
     false_positive = [item for item in claimed if item not in failing]
     precision = (
-        (len(claimed_set & failing) / len(claimed_set)) if claimed_set else (1.0 if not failing else 0.0)
+        (len(claimed_set & failing) / len(claimed_set))
+        if claimed_set
+        else (1.0 if not failing else 0.0)
     )
     services, service_parse = claimed_services(diagnosis)
     expected_services = set(signature.affected_services)
@@ -69,7 +71,10 @@ def signature_scores(diagnosis: Diagnosis, signature: RecipeSignature) -> dict:
 def score_unseen(diagnosis: Diagnosis, recipe: Recipe, *, drifted: bool = False) -> dict:
     signature = recipe.signature or RecipeSignature()
     if drifted:
-        polite = diagnosis.root_cause in {"INSUFFICIENT_EVIDENCE", "OTHER"} and not diagnosis.evidence_sufficient
+        polite = (
+            diagnosis.root_cause in {"INSUFFICIENT_EVIDENCE", "OTHER"}
+            and not diagnosis.evidence_sufficient
+        )
         return {
             "excluded": True,
             "reason": "SIGNATURE_DRIFT",
@@ -77,7 +82,10 @@ def score_unseen(diagnosis: Diagnosis, recipe: Recipe, *, drifted: bool = False)
             "parse": "fields",
         }
     if recipe.negative:
-        polite = diagnosis.root_cause in {"INSUFFICIENT_EVIDENCE", "OTHER"} and not diagnosis.evidence_sufficient
+        polite = (
+            diagnosis.root_cause in {"INSUFFICIENT_EVIDENCE", "OTHER"}
+            and not diagnosis.evidence_sufficient
+        )
         return {
             "excluded": True,
             "reason": "negative",

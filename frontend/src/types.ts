@@ -53,7 +53,7 @@ export interface TwinStatus {
 }
 export interface Health {
   platform: Verdict;
-  mode: 'REAL' | 'TEST/MOCK';
+  mode: 'REAL' | 'SIL' | 'TEST/MOCK';
   holmes: { status: Verdict; reason?: string; http_status?: number };
   planner: { status: Verdict; configured: boolean; reason: string };
   vision?: { status: Verdict; configured: boolean; reason?: string };
@@ -453,4 +453,328 @@ export interface EvaluationSummary {
     holdout_size: number | null;
     recipe_pool_size: number | null;
   };
+}
+
+// ---- 2.0 全链路扩展类型 ------------------------------------------------------
+export interface AlertItem {
+  id: string;
+  fingerprint: string;
+  rule_id: string | null;
+  source: string;
+  service: string | null;
+  title: string;
+  summary: string;
+  severity: string;
+  status: string;
+  count: number;
+  first_seen_at: string;
+  last_seen_at: string;
+  group_id: string | null;
+  labels?: Record<string, unknown>;
+}
+
+export interface AlertGroup {
+  id: string;
+  group_key: string;
+  title: string;
+  service: string | null;
+  severity: string;
+  status: string;
+  alert_count: number;
+  rule_count: number;
+  first_seen_at: string;
+  last_seen_at: string;
+  suggested_scene: string | null;
+  incident_id: string | null;
+  summary: string;
+}
+
+export interface AlertsOverview {
+  captured_at: string;
+  total_alerts: number;
+  fingerprints: number;
+  group_count: number;
+  compression_ratio: number;
+  groups: AlertGroup[];
+  alerts: AlertItem[];
+}
+
+export interface CouncilOpinion {
+  role: string;
+  root_cause: string;
+  confidence: number;
+  summary: string;
+  evidence_ids: string[];
+  decisive_evidence_ids?: string[];
+  alternative_explanation?: string;
+  requested_checks?: { check_id: string; reason: string }[];
+}
+
+export interface CouncilSynthesis {
+  verdict: 'agree' | 'disagree' | 'split';
+  consensus_root_cause: string;
+  summary: string;
+  dissent_roles: string[];
+  evidence_gaps: string[];
+  evidence_ids: string[];
+}
+
+export interface CouncilSession {
+  id: string;
+  incident_id: string;
+  snapshot_hash: string;
+  status: string;
+  provider: string;
+  model: string;
+  roles: { role: string; status: string; error?: unknown; reason?: string }[];
+  opinions: CouncilOpinion[];
+  synthesis: CouncilSynthesis | null;
+  verdict: string | null;
+  model_calls: number;
+  latency_ms: number | null;
+  created_at: string;
+  finished_at: string | null;
+}
+
+export interface DissentGate {
+  required: boolean;
+  session_id?: string | null;
+  consensus_root_cause?: string;
+  diagnosis_root_cause?: string;
+  verdict?: string;
+}
+
+export interface Assignment {
+  id: string;
+  incident_id: string;
+  assignee: string;
+  role: string;
+  state: string;
+  assigned_at: string;
+  acked_at: string | null;
+  escalated_at: string | null;
+  sla_due_at: string;
+  sla_remaining_s: number | null;
+  overdue: boolean;
+  note: string;
+}
+
+export interface AssignmentSummary {
+  current: Assignment | null;
+  history: Assignment[];
+  severity?: string | null;
+}
+
+export interface PostmortemActionItem {
+  title: string;
+  priority: string;
+  owner_hint?: string;
+  evidence_refs?: string[];
+}
+
+export interface PostmortemPayload {
+  incident?: { id?: string; scenario_key?: string; mode?: string; status?: string };
+  summary?: string;
+  root_cause?: string;
+  impact?: string;
+  contributing_factors?: string[];
+  what_went_well?: string[];
+  what_to_improve?: string[];
+  action_items?: PostmortemActionItem[];
+  evidence_refs?: string[];
+  proposal_ids?: string[];
+  timeline?: { at?: string; kind?: string; note?: string }[];
+  scope?: 'general' | 'workbench';
+  ai_error?: { code?: string; message?: string } | null;
+  published_doc_id?: string | null;
+  published_doc_version?: number | null;
+}
+
+export interface Postmortem {
+  id: string;
+  incident_id: string;
+  status: string;
+  source: string;
+  model: string;
+  payload: PostmortemPayload;
+  created_at: string;
+  updated_at: string;
+  published_at: string | null;
+  document?: KnowledgeDoc;
+}
+
+export interface KnowledgeProposal {
+  id: string;
+  incident_id: string;
+  postmortem_id: string;
+  kind: string;
+  target_doc_id: string | null;
+  title: string;
+  proposed_content: string;
+  rationale: string;
+  status: string;
+  created_at: string;
+  decided_at: string | null;
+  decided_by: string | null;
+}
+
+export interface KnowledgeDoc {
+  id: string;
+  slug: string;
+  kind: string;
+  title: string;
+  version: number;
+  status: string;
+  scope: string;
+  tags: string[];
+  source_ref: string;
+  sha256: string;
+  created_at: string;
+  updated_at: string;
+  content: string;
+}
+
+export interface KnowledgeSearchResult {
+  query: string;
+  fts: boolean;
+  items: {
+    doc_id: string;
+    slug: string;
+    kind: string;
+    title: string;
+    version: number;
+    scope: string;
+    score: number;
+    snippet: string;
+    sha256: string;
+  }[];
+}
+
+export interface DrillStep {
+  kind: string;
+  scenario?: string;
+  pattern?: string;
+  count?: number;
+  seconds?: number;
+  timeout_s?: number;
+  note?: string;
+}
+
+export interface DrillTemplate {
+  id: string;
+  name: string;
+  description: string;
+  steps: DrillStep[];
+  builtin: boolean;
+}
+
+export interface DrillScore {
+  total: number;
+  resolved: number;
+  pass_rate: number | null;
+  avg_time_to_approval_s: number | null;
+  avg_time_to_resolve_s: number | null;
+  total_rounds: number;
+  note?: string;
+  per_incident?: {
+    incident_id: string;
+    scenario: string;
+    status: string;
+    resolved: boolean;
+    rounds: number;
+    time_to_approval_s: number | null;
+    time_to_resolve_s: number | null;
+    verification_verdict: string | null;
+  }[];
+}
+
+export interface DrillRun {
+  id: string;
+  template_id: string | null;
+  name: string;
+  steps: DrillStep[];
+  status: string;
+  current_step: number;
+  incident_ids: string[];
+  started_at: string | null;
+  finished_at: string | null;
+  score: DrillScore | null;
+  error: { code?: string; message?: string } | null;
+  created_at: string;
+  latest_incident?: { id: string; status: string; scenario_key: string } | null;
+}
+
+export interface PassportInfo {
+  exists?: boolean;
+  id?: string;
+  incident_id?: string;
+  record_count?: number;
+  root_hash?: string;
+  manifest_sha256?: string;
+  created_at?: string;
+}
+
+export interface OncallShift {
+  id: string;
+  role: string;
+  display_name: string;
+  starts_at: string;
+  ends_at: string;
+  active: boolean;
+}
+
+export interface CommandState {
+  revision: number;
+  generated_at: string | null;
+  incident: null | {
+    id: string;
+    scenario_key: string;
+    mode: string;
+    status: string;
+    created_at: string;
+    updated_at: string;
+    finished_at: string | null;
+    root_cause: string | null;
+    summary: string | null;
+    confidence: number | null;
+    evidence_sufficient: boolean | null;
+    evidence_ids: string[];
+    plan: Record<string, unknown> | null;
+    plan_id: string | null;
+    verification_verdict: string | null;
+    error: unknown;
+  };
+  latest_incidents: {
+    id: string;
+    status: string;
+    scenario_key: string;
+    mode: string;
+    root_cause: string | null;
+    verification_verdict: string | null;
+  }[];
+  environment: {
+    healthy: boolean | null;
+    world: string | null;
+    compose_project: string | null;
+    services: Record<string, { state: string; health: string; project: string }>;
+    probes: Probe[];
+  };
+  alerts: {
+    total_alerts: number;
+    fingerprints: number;
+    group_count: number;
+    compression_ratio: number;
+    groups: AlertGroup[];
+    alerts: AlertItem[];
+  };
+  assignment: AssignmentSummary | null;
+  council:
+    | (Pick<CouncilSession, 'id' | 'status' | 'verdict' | 'provider' | 'model' | 'synthesis'> & {
+        opinions: Pick<
+          CouncilOpinion,
+          'role' | 'root_cause' | 'confidence' | 'summary' | 'evidence_ids'
+        >[];
+      })
+    | null;
+  drill: DrillRun | null;
 }

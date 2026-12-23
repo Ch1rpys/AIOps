@@ -12,7 +12,7 @@ from app.integrations.docker import DockerController
 from app.integrations.probes import Probes
 from app.schemas.domain import Verdict, now
 from app.services.action_catalog import perform
-from app.services.compiler.apply import apply_recipe, undo_recipe
+from app.services.compiler.apply import apply_recipe
 from app.services.compiler.schema import Recipe
 from app.services.faults import clear_lab
 from app.services.lab import lab_baseline
@@ -137,7 +137,9 @@ class TwinService:
                     if index + 1 < self.settings.verification_attempts:
                         time.sleep(self.settings.verification_interval)
                 predicted_pass = [
-                    name for name in CHECK_IDS if before.get(name) == "FAIL" and after.get(name) == "PASS"
+                    name
+                    for name in CHECK_IDS
+                    if before.get(name) == "FAIL" and after.get(name) == "PASS"
                 ]
                 predicted_still_fail = [name for name in CHECK_IDS if after.get(name) == "FAIL"]
                 would_resolve = bool(failing) and all(
@@ -229,7 +231,9 @@ class TwinService:
         surprise = [
             name
             for name in CHECK_IDS
-            if predicted.get(name) != observed.get(name) and predicted.get(name) and observed.get(name)
+            if predicted.get(name) != observed.get(name)
+            and predicted.get(name)
+            and observed.get(name)
         ]
         return {
             "predicted": predicted,

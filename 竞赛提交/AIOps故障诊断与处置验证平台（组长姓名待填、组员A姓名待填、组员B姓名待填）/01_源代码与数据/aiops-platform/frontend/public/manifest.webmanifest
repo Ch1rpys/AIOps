@@ -1,0 +1,12 @@
+{
+  "name": "AIOps 现场端 · 故障处置",
+  "short_name": "AIOps 现场",
+  "description": "面向一线值班的手机端：接单、看诊断、批准白名单恢复。",
+  "start_url": "/field",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "lang": "zh-CN",
+  "icons": [{ "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

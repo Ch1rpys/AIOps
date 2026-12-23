@@ -1,0 +1,279 @@
+{
+ "skill": "academic-ppt-ops",
+ "deck": "AIOps故障诊断与处置验证平台_答辩_学术版.pptx",
+ "outline": "competition/academic-ppt/outline.md",
+ "theme": "academic_blue",
+ "scenario": "defense",
+ "slides": 24,
+ "qa_content": {
+  "errors": [],
+  "warnings": [
+   {
+    "rule": "F1",
+    "page": null,
+    "msg": "答辩骨架：核心结果（result_*）通常 5-8 页（F1）"
+   },
+   {
+    "rule": "F1",
+    "page": null,
+    "msg": "答辩骨架：核心结果（result_*）通常 5-8 页（F1）"
+   }
+  ],
+  "notes_audit": {
+   "per_page": [
+    {
+     "page": 1,
+     "type": "cover",
+     "chars": 72,
+     "verdict": "short"
+    },
+    {
+     "page": 2,
+     "type": "toc",
+     "chars": 62,
+     "verdict": "short"
+    },
+    {
+     "page": 3,
+     "type": "background",
+     "chars": 92,
+     "verdict": "short"
+    },
+    {
+     "page": 4,
+     "type": "two_col",
+     "chars": 106,
+     "verdict": "short"
+    },
+    {
+     "page": 5,
+     "type": "framework",
+     "chars": 94,
+     "verdict": "short"
+    },
+    {
+     "page": 6,
+     "type": "method",
+     "chars": 96,
+     "verdict": "short"
+    },
+    {
+     "page": 7,
+     "type": "method",
+     "chars": 102,
+     "verdict": "short"
+    },
+    {
+     "page": 8,
+     "type": "method",
+     "chars": 104,
+     "verdict": "short"
+    },
+    {
+     "page": 9,
+     "type": "method",
+     "chars": 92,
+     "verdict": "short"
+    },
+    {
+     "page": 10,
+     "type": "method",
+     "chars": 122,
+     "verdict": "short"
+    },
+    {
+     "page": 11,
+     "type": "method",
+     "chars": 116,
+     "verdict": "short"
+    },
+    {
+     "page": 12,
+     "type": "method",
+     "chars": 261,
+     "verdict": "long"
+    },
+    {
+     "page": 13,
+     "type": "result_image",
+     "chars": 110,
+     "verdict": "short"
+    },
+    {
+     "page": 14,
+     "type": "result_image",
+     "chars": 99,
+     "verdict": "short"
+    },
+    {
+     "page": 15,
+     "type": "result_image",
+     "chars": 112,
+     "verdict": "short"
+    },
+    {
+     "page": 16,
+     "type": "result_chart",
+     "chars": 106,
+     "verdict": "short"
+    },
+    {
+     "page": 17,
+     "type": "table_page",
+     "chars": 105,
+     "verdict": "short"
+    },
+    {
+     "page": 18,
+     "type": "discussion",
+     "chars": 125,
+     "verdict": "short"
+    },
+    {
+     "page": 19,
+     "type": "conclusion",
+     "chars": 102,
+     "verdict": "short"
+    },
+    {
+     "page": 20,
+     "type": "limitation",
+     "chars": 103,
+     "verdict": "short"
+    },
+    {
+     "page": 21,
+     "type": "thanks",
+     "chars": 66,
+     "verdict": "short"
+    },
+    {
+     "page": 22,
+     "type": "backup",
+     "chars": 49,
+     "verdict": "short"
+    },
+    {
+     "page": 23,
+     "type": "backup",
+     "chars": 75,
+     "verdict": "short"
+    },
+    {
+     "page": 24,
+     "type": "backup",
+     "chars": 86,
+     "verdict": "short"
+    }
+   ],
+   "total_chars": 2457,
+   "est_minutes": 10.2,
+   "issues": [
+    "第 1 页备注 72 字（目标 180-260）",
+    "第 2 页备注 62 字（目标 180-260）",
+    "第 3 页备注 92 字（目标 180-260）",
+    "第 4 页备注 106 字（目标 180-260）",
+    "第 5 页备注 94 字（目标 180-260）",
+    "第 6 页备注 96 字（目标 180-260）",
+    "第 7 页备注 102 字（目标 180-260）",
+    "第 8 页备注 104 字（目标 180-260）",
+    "第 9 页备注 92 字（目标 180-260）",
+    "第 10 页备注 122 字（目标 180-260）",
+    "第 11 页备注 116 字（目标 180-260）",
+    "第 12 页备注 261 字（目标 180-260）",
+    "第 13 页备注 110 字（目标 180-260）",
+    "第 14 页备注 99 字（目标 180-260）",
+    "第 15 页备注 112 字（目标 180-260）",
+    "第 16 页备注 106 字（目标 180-260）",
+    "第 17 页备注 105 字（目标 180-260）",
+    "第 18 页备注 125 字（目标 180-260）",
+    "第 19 页备注 102 字（目标 180-260）",
+    "第 20 页备注 103 字（目标 180-260）",
+    "第 21 页备注 66 字（目标 180-260）",
+    "第 22 页备注 49 字（目标 180-260）",
+    "第 23 页备注 75 字（目标 180-260）",
+    "第 24 页备注 86 字（目标 180-260）",
+    "总备注 2457 字 ≈ 10.2 分钟，超过声称时长 8 分钟 × 90%（=7.2）——建议精简或加页"
+   ]
+  },
+  "counts": {
+   "slides": 24,
+   "placeholder_hard": 0,
+   "skeleton_notes": 0
+  }
+ },
+ "qa_layout": {
+  "errors": [],
+  "warnings": [
+   {
+    "rule": "R09",
+    "page": 2,
+    "msg": "页面元素 12 个（>6，信息密度偏高）",
+    "fix_hint": "元素 >6：合并/删减要点，或拆页（单页信息密度守卫）"
+   },
+   {
+    "rule": "R09",
+    "page": 5,
+    "msg": "页面元素 15 个（>6，信息密度偏高）",
+    "fix_hint": "元素 >6：合并/删减要点，或拆页（单页信息密度守卫）"
+   },
+   {
+    "rule": "R10",
+    "page": 5,
+    "msg": "左缘疑似未对齐（差 0.08in）",
+    "fix_hint": "左缘不对齐（差 0.06-0.15in）：对齐到 BODY_L=0.6 或栏位起点"
+   },
+   {
+    "rule": "R09",
+    "page": 18,
+    "msg": "页面元素 8 个（>6，信息密度偏高）",
+    "fix_hint": "元素 >6：合并/删减要点，或拆页（单页信息密度守卫）"
+   }
+  ],
+  "infos": [],
+  "counts": {
+   "slides": 24,
+   "backup_pages": 3,
+   "errors": 0,
+   "warnings": 4
+  }
+ },
+ "visual_review": {
+  "method": "document_convert (LibreOffice) → PDF → pdftoppm 72dpi 全 24 页 → contact_sheet；第 12 页（2.0 新增）另以 90dpi 目检",
+  "result": "24/24 页渲染完成；新增第 12 页 AIOps 2.0 版式正常无截断；原有各页版式未变。",
+  "reviewed_at": "2026-12-23"
+ },
+ "warn_review": [
+  {
+   "rule": "F1",
+   "count": 2,
+   "decision": "确认接受",
+   "reason": "答辩骨架建议 result_chart 与 result_image 各 4 页以上；本 5 分钟短答辩共 4 页结果（3 图 + 1 图），有意压缩，不补页。"
+  },
+  {
+   "rule": "R09",
+   "page": 2,
+   "decision": "确认接受",
+   "reason": "目录页 5 个条目由“序号圆 + 文本”两形状组成，属模板固有密度；信息层级清晰。"
+  },
+  {
+   "rule": "R09",
+   "page": 5,
+   "decision": "确认接受",
+   "reason": "六步流程图每步含名称与说明两文本框，共 15 个文本元素（含标题/页码/注）；属页型固有。"
+  },
+  {
+   "rule": "R10",
+   "page": 5,
+   "decision": "确认接受",
+   "reason": "0.08in 偏差来自模板流程框内文字的内边距，视觉对齐正常。"
+  },
+  {
+   "rule": "R09",
+   "page": 18,
+   "decision": "确认接受",
+   "reason": "讨论页 3 栏 ×（栏标题 + 要点）= 8 个文本元素（含标题/页码），属模板固有。"
+  }
+ ],
+ "notes_audit_note": "总备注 2457 字 ≈ 10.2 分钟（含 3 页备份）；主讲为 5 分钟路演，故单页备注短于 180–260 字/页的 20 分钟答辩模板标准；备注逐页齐全，无骨架占位。"
+}

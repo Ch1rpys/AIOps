@@ -1,9 +1,8 @@
 """保真度套件：默认用夹具，不要求真 Docker。见计划 §5.8。"""
 
-from app.schemas.domain import Probe, Verdict
+from app.schemas.domain import Probe, Scenario, Verdict
 from app.services.compiler.canonical import canonical_recipe
 from app.services.twin import TwinService
-from app.schemas.domain import Scenario
 
 
 def _probes(failing: set[str]) -> list[Probe]:

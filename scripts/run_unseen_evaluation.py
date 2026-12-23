@@ -34,7 +34,11 @@ def main() -> int:
         for line in calibrated_path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 calibrated_ids.add(json.loads(line).get("id"))
-    ids = [item for item in all_ids if item in calibrated_ids][: args.n] if calibrated_ids else all_ids[: args.n]
+    ids = (
+        [item for item in all_ids if item in calibrated_ids][: args.n]
+        if calibrated_ids
+        else all_ids[: args.n]
+    )
     if not ids:
         print("没有已校准的 holdout 可评", file=sys.stderr)
         return 1

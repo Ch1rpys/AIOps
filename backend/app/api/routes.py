@@ -139,8 +139,18 @@ def approval(
     body: ApprovalRequest,
     key: Key,
     tasks: BackgroundTasks,
+    request: Request,
     service=Depends(platform),
 ):
+    council = getattr(request.app.state, "council", None)
+    if body.decision == "approve" and council is not None:
+        gate = council.dissent_required(incident_id)
+        if gate.get("required") and not (body.acknowledge_dissent and body.comment.strip()):
+            raise DomainError(
+                "COUNCIL_DISSENT_UNACKNOWLEDGED",
+                "专家会诊共识与当前诊断根因不一致：请明确确认异议（acknowledge_dissent=true）并填写理由",
+                409,
+            )
     result, schedule = service.approve(incident_id, body, key)
     if schedule:
         tasks.add_task(service.run, incident_id, body.model_dump())

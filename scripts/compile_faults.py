@@ -38,15 +38,21 @@ def main() -> int:
     for recipe in canonical_recipes().values():
         path = recipes_dir / f"{recipe.canonical_scene}.json"
         path.write_text(
-            json.dumps(recipe.model_dump(mode="json", exclude_none=True), ensure_ascii=False, indent=2)
+            json.dumps(
+                recipe.model_dump(mode="json", exclude_none=True), ensure_ascii=False, indent=2
+            )
             + "\n",
             encoding="utf-8",
         )
-    print(f"enumerated={len(recipes)} holdout={len(document['ids'])} version={document['compiler_version']}")
+    print(
+        f"enumerated={len(recipes)} holdout={len(document['ids'])} "
+        f"version={document['compiler_version']}"
+    )
     if not args.calibrate:
         print("校准请用 scripts/calibrate_pool.py（单原语全覆盖 + 双原语至少 80）")
         return 0
 
+    import httpx
     from app.config import Settings
     from app.integrations.docker import DockerController
     from app.integrations.probes import Probes
@@ -55,7 +61,6 @@ def main() -> int:
     from app.services.compiler.split import freeze_ids
     from app.services.twin import TwinService
     from app.worlds import world_from_settings
-    import httpx
 
     settings = Settings()
     store = Store(settings.data_dir / "platform.sqlite3")

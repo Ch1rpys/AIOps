@@ -38,8 +38,8 @@ class Probes:
             )
         try:
             with pymysql.connect(
-            host=self.settings.mysql_host,
-            port=self.world.mysql_port,
+                host=self.settings.mysql_host,
+                port=self.world.mysql_port,
                 user=self.settings.mysql_user,
                 password=self.settings.demo_mysql_password.get_secret_value(),
                 database="demo",
@@ -122,8 +122,8 @@ class Probes:
     def redis_roundtrip(self) -> Probe:
         try:
             with redis.Redis(
-            host="127.0.0.1",
-            port=self.world.redis_port,
+                host="127.0.0.1",
+                port=self.world.redis_port,
                 socket_connect_timeout=self.settings.probe_timeout,
                 socket_timeout=self.settings.probe_timeout,
             ) as connection:

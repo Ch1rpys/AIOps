@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from app.config import DomainError, SERVICES
+from app.config import SERVICES, DomainError
 from app.schemas.domain import Scenario, StrictModel
 
 COMPILER_KIND = Literal[
@@ -70,7 +70,9 @@ class Primitive(StrictModel):
             if self.profile not in NGINX_PROFILES:
                 raise ValueError("nginx_upstream 需要已登记 profile")
         elif self.kind == "nginx_timeout":
-            if not all(isinstance(v, int) and 1 <= v <= 60 for v in (self.connect, self.read, self.send)):
+            if not all(
+                isinstance(v, int) and 1 <= v <= 60 for v in (self.connect, self.read, self.send)
+            ):
                 raise ValueError("nginx_timeout 需要目录网格内的整数")
         elif self.kind == "app_mode":
             if self.mode not in APP_MODES:

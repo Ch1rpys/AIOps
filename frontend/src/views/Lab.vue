@@ -170,6 +170,10 @@ onMounted(loadScenarios);
   <div v-if="health?.mode === 'TEST/MOCK'" class="test-banner">
     TEST/MOCK · 自动化测试夹具，不是真实故障记录
   </div>
+  <div v-if="health?.mode === 'SIL'" class="test-banner">
+    SIL 软件在环演示模式 · 容器状态与探针为进程内仿真；诊断与规划来自本地规则基线，不调用 Docker
+    或大模型
+  </div>
 
   <ElSkeleton v-if="loading && !health" :rows="3" animated />
 

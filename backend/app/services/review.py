@@ -245,9 +245,7 @@ def render_review_markdown(review: dict) -> str:
     if trial.get("skipped"):
         lines.append(f"- 影子不可用，本次没有反事实预测（{trial.get('reason') or 'skipped'}）。")
     elif trial:
-        lines.append(
-            f"- 影子预测将变绿：{'、'.join(trial.get('predicted_pass') or []) or '无'}。"
-        )
+        lines.append(f"- 影子预测将变绿：{'、'.join(trial.get('predicted_pass') or []) or '无'}。")
         lines.append(
             f"- 影子预测仍红：{'、'.join(trial.get('predicted_still_fail') or []) or '无'}。"
         )
@@ -266,7 +264,10 @@ def render_review_markdown(review: dict) -> str:
             lines.append("- 预测与真环境复测一致。")
     score = review.get("score_json") or (review.get("evaluation") or {}).get("score_json")
     if isinstance(score, dict) and "weak" in str(score.get("parse") or ""):
-        lines.append("- 未见计分使用了弱解析（从摘要/evidence_ids 提取探针），不是模型填写的 failing_check_ids。")
+        lines.append(
+            "- 未见计分使用了弱解析（从摘要/evidence_ids 提取探针），"
+            "不是模型填写的 failing_check_ids。"
+        )
     lines.extend(["", "## 未解决项", ""])
     unresolved = review.get("unresolved") or []
     if unresolved:
@@ -305,7 +306,8 @@ def render_talk_markdown(review: dict) -> str:
             "1. 打开 /compiler：池子里有一批哈希，holdout 被冻住，不要在演示里注入考题。",
             f"2. 工作台注入「{title}」。四个容器里有的停、有的断网，探针红的不只一条。",
             f"3. 诊断规划后先看影子：{prediction}批准后真环境复测与预测对照。{cert_line}",
-            "4. 打开评测「未见故障」：抽 holdout。模型上下文没有配方名。展示签名覆盖，不报虚高枚举正确率。",
+            "4. 打开评测「未见故障」：抽 holdout。模型上下文没有配方名。"
+            "展示签名覆盖，不报虚高枚举正确率。",
             "",
         ]
     )

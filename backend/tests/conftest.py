@@ -3,7 +3,6 @@ from types import SimpleNamespace
 import pytest
 from app.agents.evidence import EvidenceAgent
 from app.config import COMPOSE_PROJECT, ROOT, SERVICES, Settings
-from app.worlds import PRIMARY_APP_MODE, PRIMARY_NGINX_ACTIVE
 from app.graph.workflow import Workflow
 from app.main import create_app
 from app.schemas.domain import (
@@ -20,6 +19,7 @@ from app.services.attachments import AttachmentService
 from app.services.evaluation import EvaluationService
 from app.services.executor import ActionExecutor
 from app.services.platform import Platform
+from app.worlds import PRIMARY_APP_MODE, PRIMARY_NGINX_ACTIVE
 from fastapi.testclient import TestClient
 
 
@@ -96,6 +96,7 @@ class TestWorld:
             app_mode_file=PRIMARY_APP_MODE,
             network="aiops-demo_default",
         )
+
     @property
     def stopped_service(self) -> str | None:
         if not self._stopped:
@@ -460,3 +461,69 @@ def approve(client, incident_id, plan_id, decision="approve", key="TEST-approve-
         json={"plan_id": plan_id, "decision": decision, "comment": "TEST/MOCK"},
         headers={"Idempotency-Key": key},
     )
+
+
+# ---- 2.0 全链路扩展测试：SIL 环境（进程内仿真、零外部依赖） -------------------
+@pytest.fixture
+def sil_app(tmp_path):
+    from app.sil.app import build_sil_factory
+
+    settings = Settings(
+        _env_file=None,
+        data_dir=tmp_path / "sil2-data",
+        admin_token="SIL-test-token",
+        verification_interval=0,
+        fault_confirmation_interval=0,
+        drill_poll_seconds=0.05,
+    )
+    factory = build_sil_factory()
+    with TestClient(create_app(settings, factory)) as client:
+        client.headers["X-Admin-Token"] = "SIL-test-token"
+        yield client, factory, settings
+
+
+def sil_wait_for(client, incident_id: str, statuses: set[str], tries: int = 600) -> dict:
+    import time
+
+    item = None
+    for _ in range(tries):
+        item = client.get(f"/api/incidents/{incident_id}").json()
+        if item.get("status") in statuses:
+            return item
+        time.sleep(0.02)
+    raise AssertionError(
+        f"incident {incident_id} never reached {statuses}: {item and item.get('status')}"
+    )
+
+
+def sil_inject_wait(client, scenario: str = "MYSQL_DOWN", key: str = "sil2-inject-key") -> str:
+    response = client.post(
+        f"/api/scenarios/{scenario}/inject",
+        json={"confirm": True},
+        headers={"Idempotency-Key": key},
+    )
+    assert response.status_code == 201, response.text
+    incident_id = response.json()["incident_id"]
+    response = client.post(f"/api/incidents/{incident_id}/diagnose")
+    assert response.status_code == 202, response.text
+    sil_wait_for(client, incident_id, {"WAITING_APPROVAL"})
+    return incident_id
+
+
+def sil_drive_terminal(client, incident_id: str) -> dict:
+    import time
+
+    for i in range(800):
+        item = client.get(f"/api/incidents/{incident_id}").json()
+        if item["status"] in {"RESOLVED", "FAILED", "UNKNOWN", "ERROR", "BLOCKED", "CANCELLED"}:
+            return item
+        if item["status"] == "WAITING_APPROVAL":
+            plan_id = item["detail"]["plan_id"]
+            response = client.post(
+                f"/api/incidents/{incident_id}/approval",
+                json={"plan_id": plan_id, "decision": "approve", "comment": "SIL 2.0 测试批准"},
+                headers={"Idempotency-Key": f"sil2-approve-{incident_id}-{i}"},
+            )
+            assert response.status_code == 202, response.text
+        time.sleep(0.02)
+    raise AssertionError("incident did not reach terminal state")

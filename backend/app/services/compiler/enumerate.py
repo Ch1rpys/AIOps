@@ -178,7 +178,9 @@ def enumerate_recipes() -> list[Recipe]:
         Primitive(kind="app_mode", mode="wrong_json"),
     ]
     leftover_net = [
-        item for item in singles if item.kind == "net" and item.service in {"demo-app", "demo-nginx"}
+        item
+        for item in singles
+        if item.kind == "net" and item.service in {"demo-app", "demo-nginx"}
     ]
     for a, b in combinations(stop_only, 2):
         for config in small_configs:

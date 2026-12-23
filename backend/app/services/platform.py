@@ -10,8 +10,8 @@ from app.agents.evidence import fault_observed
 from app.config import DomainError
 from app.repositories.store import Incident, LabLease, RequestReceipt
 from app.schemas.domain import TERMINAL, Scenario, Status, new_id, now
-from app.services.compiler.canonical import canonical_recipe
 from app.services.compiler.apply import apply_recipe, undo_recipe
+from app.services.compiler.canonical import canonical_recipe
 from app.services.compiler.schema import Recipe
 from app.services.compiler.split import is_holdout
 from app.services.faults import apply_fault, clear_fault, clear_lab
@@ -48,6 +48,8 @@ class Platform:
         self.attachments = attachments
         self.twin = twin
         self.lock = threading.RLock()
+        # 2.0 扩展：工单创建后的可选钩子（例如自动派单）。钩子失败不影响主流程。
+        self.incident_created_hook = None
 
     def recover(self):
         with self.store.session() as session, session.begin():
@@ -114,21 +116,31 @@ class Platform:
         }
 
     def health(self) -> dict:
-        try:
-            response = self.client.get(
-                self.settings.holmes_url + "/healthz", timeout=self.settings.probe_timeout
-            )
+        if self.mode == "SIL":
+            # SIL 不调用 HolmesGPT 或外部 Planner，健康状态如实写 UNKNOWN，不伪装成已连通。
             holmes = {
-                "status": "PASS" if response.status_code == 200 else "FAIL",
-                "http_status": response.status_code,
+                "status": "UNKNOWN",
+                "reason": "SIL 软件在环演示：本地规则基线，不调用 HolmesGPT",
             }
-        except httpx.HTTPError:
-            holmes = {"status": "FAIL", "reason": "AI_UNAVAILABLE"}
-        configured = bool(
-            self.settings.planner_url
-            and self.settings.planner_model
-            and self.settings.planner_api_key.get_secret_value()
-        )
+            configured = False
+            planner_reason = "SIL 软件在环演示：本地规则基线，不调用大模型"
+        else:
+            try:
+                response = self.client.get(
+                    self.settings.holmes_url + "/healthz", timeout=self.settings.probe_timeout
+                )
+                holmes = {
+                    "status": "PASS" if response.status_code == 200 else "FAIL",
+                    "http_status": response.status_code,
+                }
+            except httpx.HTTPError:
+                holmes = {"status": "FAIL", "reason": "AI_UNAVAILABLE"}
+            configured = bool(
+                self.settings.planner_url
+                and self.settings.planner_model
+                and self.settings.planner_api_key.get_secret_value()
+            )
+            planner_reason = "须由真实模型调用验证连通性"
         vision_configured = bool(
             self.attachments is not None and self.attachments.provider.configured()
         )
@@ -140,7 +152,7 @@ class Platform:
             "planner": {
                 "status": "UNKNOWN",
                 "configured": configured,
-                "reason": "须由真实模型调用验证连通性",
+                "reason": planner_reason,
             },
             # 空值不伪装成已配置：没配视觉模型就如实显示 UNKNOWN。
             "vision": {
@@ -198,8 +210,16 @@ class Platform:
                         "integration_mode": "evidence_context",
                         "diagnosis_provider": type(self.workflow.diagnosis).__name__,
                         "planner_provider": type(self.workflow.planner).__name__,
-                        "holmes_model": self.settings.holmes_model or "service_default",
-                        "planner_model": self.settings.planner_model or "not_configured",
+                        "holmes_model": (
+                            "sil-rule-baseline"
+                            if self.mode == "SIL"
+                            else self.settings.holmes_model or "service_default"
+                        ),
+                        "planner_model": (
+                            "sil-rule-baseline"
+                            if self.mode == "SIL"
+                            else self.settings.planner_model or "not_configured"
+                        ),
                         "poison": poison,
                         **self._recipe_detail(canonical_recipe(scenario)),
                     },
@@ -215,7 +235,9 @@ class Platform:
                         apply_fault(self.twin.docker, scenario)
                     except Exception:
                         clear_fault(self.docker, scenario)
-                        raise DomainError("TWIN_UNAVAILABLE", "影子注入失败，已回滚真环境", 503) from None
+                        raise DomainError(
+                            "TWIN_UNAVAILABLE", "影子注入失败，已回滚真环境", 503
+                        ) from None
                 evidence = []
                 confirmed = False
                 # Docker 退出后代理可能短暂返回 504；有界补采，不把它误认成目标 502。
@@ -276,6 +298,11 @@ class Platform:
                 raise error from None
             with self.store.session() as session, session.begin():
                 session.get(RequestReceipt, key).response = response
+            if self.incident_created_hook is not None:
+                try:
+                    self.incident_created_hook(incident_id, "P2")
+                except Exception:
+                    logger.error("incident_created_hook_failed incident_id=%s", incident_id)
             return response
 
     def start(self, incident_id: str) -> dict:
@@ -531,11 +558,7 @@ class Platform:
                 raise DomainError("BASELINE_UNHEALTHY", "四个 demo 服务与探针未全部通过，禁止注入")
             from app.schemas.domain import Scenario as ScenarioEnum
 
-            scene = (
-                recipe.canonical_scene.value
-                if recipe.canonical_scene
-                else "COMPILED"
-            )
+            scene = recipe.canonical_scene.value if recipe.canonical_scene else "COMPILED"
             if scene not in {item.value for item in ScenarioEnum}:
                 scene = "COMPILED"
             incident_id = new_id("inc")
@@ -553,8 +576,16 @@ class Platform:
                         "integration_mode": "evidence_context",
                         "diagnosis_provider": type(self.workflow.diagnosis).__name__,
                         "planner_provider": type(self.workflow.planner).__name__,
-                        "holmes_model": self.settings.holmes_model or "service_default",
-                        "planner_model": self.settings.planner_model or "not_configured",
+                        "holmes_model": (
+                            "sil-rule-baseline"
+                            if self.mode == "SIL"
+                            else self.settings.holmes_model or "service_default"
+                        ),
+                        "planner_model": (
+                            "sil-rule-baseline"
+                            if self.mode == "SIL"
+                            else self.settings.planner_model or "not_configured"
+                        ),
                         "poison": poison or recipe.poison,
                         **self._recipe_detail(recipe),
                     },
@@ -569,7 +600,9 @@ class Platform:
                     apply_recipe(self.twin.docker, recipe)
                 except Exception:
                     undo_recipe(self.docker, recipe)
-                    raise DomainError("TWIN_UNAVAILABLE", "影子注入失败，已回滚真环境", 503) from None
+                    raise DomainError(
+                        "TWIN_UNAVAILABLE", "影子注入失败，已回滚真环境", 503
+                    ) from None
                 evidence = []
                 confirmed = False
                 for index in range(self.settings.fault_confirmation_attempts):
@@ -604,9 +637,7 @@ class Platform:
                 if not confirmed:
                     undo_recipe(self.docker, recipe)
                     undo_recipe(self.twin.docker, recipe)
-                    raise DomainError(
-                        "FAULT_NOT_CONFIRMED", "注入后未取得配方对应的故障证据", 502
-                    )
+                    raise DomainError("FAULT_NOT_CONFIRMED", "注入后未取得配方对应的故障证据", 502)
                 response = {
                     "incident_id": incident_id,
                     "scenario_key": scene,
@@ -641,4 +672,9 @@ class Platform:
                 raise error from None
             with self.store.session() as session, session.begin():
                 session.get(RequestReceipt, key).response = response
+            if self.incident_created_hook is not None:
+                try:
+                    self.incident_created_hook(incident_id, "P2")
+                except Exception:
+                    logger.error("incident_created_hook_failed incident_id=%s", incident_id)
             return response

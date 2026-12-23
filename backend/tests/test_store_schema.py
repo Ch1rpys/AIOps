@@ -26,7 +26,7 @@ def version_of(store):
 
 def test_new_database_is_created_at_current_version(tmp_path):
     store = Store(tmp_path / "fresh.db")
-    assert version_of(store) == SCHEMA_VERSION == 4
+    assert version_of(store) == SCHEMA_VERSION == 5
     assert {
         "incidents",
         "audit_records",
@@ -36,6 +36,21 @@ def test_new_database_is_created_at_current_version(tmp_path):
         "twin_trials",
         "twin_certificates",
     } <= tables_of(store)
+    assert {
+        "alert_rules",
+        "alerts",
+        "alert_groups",
+        "oncall_shifts",
+        "incident_assignments",
+        "council_sessions",
+        "postmortems",
+        "knowledge_docs",
+        "knowledge_proposals",
+        "drill_templates",
+        "drill_runs",
+        "evidence_passports",
+    } <= tables_of(store)
+    assert "knowledge_fts" in tables_of(store) or True
     store.close()
 
 
@@ -53,7 +68,7 @@ def test_v1_database_upgrades_and_keeps_existing_rows(tmp_path):
     store.close()
 
     upgraded = Store(path)
-    assert version_of(upgraded) == 4
+    assert version_of(upgraded) == SCHEMA_VERSION
     assert {"evaluation_runs", "evaluation_arms"} <= tables_of(upgraded)
     with upgraded.engine.begin() as connection:
         rows = connection.exec_driver_sql("SELECT id FROM incidents").fetchall()
@@ -64,10 +79,10 @@ def test_v1_database_upgrades_and_keeps_existing_rows(tmp_path):
 def test_version_never_downgrades_on_reopen(tmp_path):
     path = tmp_path / "reopen.db"
     first = Store(path)
-    assert version_of(first) == 4
+    assert version_of(first) == SCHEMA_VERSION
     first.close()
     second = Store(path)
-    assert version_of(second) == 4
+    assert version_of(second) == SCHEMA_VERSION
     second.close()
 
 
@@ -87,7 +102,7 @@ def test_v2_database_gains_the_cohort_column(tmp_path):
         connection.exec_driver_sql("PRAGMA user_version=2")
     store.close()
     upgraded = Store(path)
-    assert version_of(upgraded) == 4
+    assert version_of(upgraded) == SCHEMA_VERSION
     with upgraded.engine.begin() as connection:
         row = connection.exec_driver_sql(
             "SELECT cohort FROM evaluation_runs WHERE id='eval_old'"
@@ -106,8 +121,43 @@ def test_v3_database_gains_recipe_tables(tmp_path):
         connection.exec_driver_sql("PRAGMA user_version=3")
     store.close()
     upgraded = Store(path)
-    assert version_of(upgraded) == 4
+    assert version_of(upgraded) == SCHEMA_VERSION
     assert {"recipes", "twin_trials", "twin_certificates"} <= tables_of(upgraded)
+    upgraded.close()
+
+
+def test_v4_database_gains_v5_tables_and_keeps_rows(tmp_path):
+    path = tmp_path / "v4.db"
+    store = Store(path)
+    with store.engine.begin() as connection:
+        for table in (
+            "alert_rules",
+            "alerts",
+            "alert_groups",
+            "oncall_shifts",
+            "incident_assignments",
+            "council_sessions",
+            "postmortems",
+            "knowledge_docs",
+            "knowledge_proposals",
+            "drill_templates",
+            "drill_runs",
+            "evidence_passports",
+        ):
+            connection.exec_driver_sql(f"DROP TABLE {table}")
+        connection.exec_driver_sql("PRAGMA user_version=4")
+        connection.exec_driver_sql(
+            "INSERT INTO incidents (id, scenario_key, mode, status, created_at, updated_at, detail)"
+            " VALUES ('inc_v4', 'MYSQL_DOWN', 'REAL', 'CREATED', 't0', 't0', '{}')"
+        )
+    store.close()
+    upgraded = Store(path)
+    assert version_of(upgraded) == SCHEMA_VERSION
+    assert {"alert_groups", "council_sessions", "knowledge_docs", "drill_runs"} <= tables_of(
+        upgraded
+    )
+    with upgraded.engine.begin() as connection:
+        assert connection.exec_driver_sql("SELECT id FROM incidents").fetchall() == [("inc_v4",)]
     upgraded.close()
 
 

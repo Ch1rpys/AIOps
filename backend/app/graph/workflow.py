@@ -92,6 +92,8 @@ class Workflow:
         self.executor, self.probes = executor, probes
         self.settings = settings or evidence_agent.settings
         self.twin = twin
+        # 2.0：工作台采证可附带知识库证据（wiring 在 REAL/SIL 下注入；TEST/MOCK 保持 None）。
+        self.knowledge = None
         builder = StateGraph(IncidentState)
         for name, node in (
             ("collect", self.collect),
@@ -227,6 +229,31 @@ class Workflow:
                     scenario,
                     attachments=self.attachments_of(state),
                 )
+                if getattr(self, "knowledge", None) is not None:
+                    try:
+                        definition = SCENARIOS[scenario]
+                        query = " ".join(
+                            [definition.name, definition.description, *definition.checks]
+                        )
+                        for hit in self.knowledge.retrieve_for_evidence(query, limit=2):
+                            items.append(
+                                Evidence(
+                                    source=f"knowledge:{hit['slug']}@v{hit['version']}",
+                                    kind="knowledge",
+                                    raw={
+                                        "doc_id": hit["doc_id"],
+                                        "slug": hit["slug"],
+                                        "version": hit["version"],
+                                        "title": hit["title"],
+                                        "snippet": hit["snippet"],
+                                        "score": hit["score"],
+                                        "sha256": hit["sha256"],
+                                        "note": "知识库检索结果只是线索，不替代探针证据",
+                                    },
+                                )
+                            )
+                    except Exception:
+                        pass
             if poisoned and scenario is not None:
                 items = apply_poison(items, scenario)
             with self.store.session() as session, session.begin():
@@ -614,9 +641,7 @@ class Workflow:
             rule_ms = int(explanation.get("rule_ms") or 0)
             diagnosis = Diagnosis.model_validate(state["diagnosis"])
             confirmed = (
-                any_failing(collected)
-                if scenario is None
-                else remaining_fault(collected, scenario)
+                any_failing(collected) if scenario is None else remaining_fault(collected, scenario)
             )
             self.phase(
                 state,
@@ -836,9 +861,7 @@ class Workflow:
                             created_at=now(),
                         )
                     )
-                    self.store.audit(
-                        session, state["incident_id"], "twin_certificate", certificate
-                    )
+                    self.store.audit(session, state["incident_id"], "twin_certificate", certificate)
                 self.store.audit(
                     session,
                     state["incident_id"],

@@ -1,5 +1,13 @@
 # AIOps 故障诊断与处置验证平台
 
+> **智程 AI 辅助软件开发项目实践（2026）参赛版**：比赛材料、答辩 PPT、需求规格、数据库设计与 ER 图、现场演示操作卡、AI 使用记录模板与提交包脚本见 [competition/README.md](competition/README.md)。已生成可直接检查的提交包在仓库根目录 `竞赛提交/`（正式提交前用真实姓名重新运行 `scripts/build_submission.py`）。
+>
+> **新增：零依赖 SIL 软件在环演示模式**。没有 Docker、没有模型密钥也能完整演示「注入 → 采证 → 诊断 → 批准 → 执行 → 复测 → 复盘」：
+> `./start-sil.command`（或 `.venv/bin/python scripts/start_sil_demo.py --fresh`）→ 打开 <http://127.0.0.1:8000> → 右上角设置粘贴令牌 `sil-demo-token`。
+> SIL 使用进程内仿真世界与本地规则基线（**不调用大模型**），工单 `mode=SIL`、探针 `observed.mode=SIL`、页面有 SIL 横幅，**不计入 REAL 指标**；REAL 模式（Docker + HolmesGPT + 独立 Planner）保持不变。详见 [参赛说明书](competition/sources/01_项目参赛说明书.md) §2.4 与 FR-14。
+
+> **AIOps 2.0 全链路扩展**：告警风暴聚合（120 条 → 2 组，压缩 98.33%）、4 个虚拟值班席位 + SLA、专家会诊室（5 专科 + 审计员 + 红队 + 总指挥，证据引用校验 + 异议门禁）、可解释决策卡、AI 复盘官 / 知识库 / Runbook 人工提案、GameDay 演练、证据护照离线 hash-chain 校验、SSE 指挥大屏 `/command`、`/alerts`、`/knowledge`、`/drills` 与手机 PWA `/field`。所有新能力复用同一 Store、审计、审批与白名单目录；SIL 的会诊/复盘为规则基线并明示。详见 [参赛说明书](competition/sources/01_项目参赛说明书.md) §2.5 与 [需求规格](competition/sources/02_需求规格说明书.md) FR-15..20。
+
 日常操作、五种故障、审批复测、盲诊评测和接口说明见 [使用手册](docs/使用手册.md)。下面保留仓库协作和启动备忘；页面上的当前行为以使用手册为准。
 
 本机竞赛 MVP。支持 MYSQL_DOWN、REDIS_DOWN、NGINX_502：真实停止隔离服务 → 状态、日志和探针采证 → HolmesGPT 诊断 → 独立 LLM 规划 → 人工审批 → 固定动作恢复 → 独立复测 → SQLite 记录与报告。

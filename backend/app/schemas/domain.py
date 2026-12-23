@@ -326,6 +326,8 @@ class ApprovalRequest(StrictModel):
     plan_id: str = Field(min_length=1, max_length=80)
     decision: Literal["approve", "reject"]
     comment: str = Field(default="", max_length=500)
+    # 只有在最新一次专家会诊 verdict=disagree 且 consensus 与诊断根因冲突时才被门禁要求。
+    acknowledge_dissent: StrictBool = False
 
 
 class AttachmentRequest(StrictModel):
@@ -340,7 +342,7 @@ class EvaluationRequest(StrictModel):
     """触发一次盲诊实验。scenario 是注入指令，由管理员选择，不进模型上下文。"""
 
     scenario: Scenario | None = None
-    arms: list[Literal["A", "B", "C", "L"]] = Field(default_factory=lambda: ["A", "B"])
+    arms: list[Literal["A", "B", "C", "L", "M"]] = Field(default_factory=lambda: ["A", "B"])
     # adversarial：日志和截图里带投毒文本，单独计分，不进普通正确率分母。
     # unseen：只抽 holdout，按校准签名计分。
     cohort: Literal["standard", "adversarial", "unseen"] = "standard"
@@ -383,10 +385,42 @@ class Verification(StrictModel):
     window: dict | None = None
 
 
+CouncilRole = Literal[
+    "database_specialist",
+    "cache_specialist",
+    "gateway_specialist",
+    "evidence_auditor",
+    "red_team",
+    "commander",
+]
+
+
+class CouncilOpinion(StrictModel):
+    """一位专家对同一份冻结证据的结构化意见——只保存可核对结论，不保存隐藏思维链。"""
+
+    role: CouncilRole
+    root_cause: RootCause
+    confidence: float = Field(ge=0, le=1)
+    summary: str = Field(min_length=1, max_length=2000)
+    evidence_ids: list[str] = Field(min_length=1, max_length=40)
+    decisive_evidence_ids: list[str] = Field(default_factory=list, max_length=10)
+    alternative_explanation: str = Field(default="", max_length=2000)
+    requested_checks: list[CheckRequest] = Field(default_factory=list, max_length=3)
+
+
+class CouncilSynthesis(StrictModel):
+    verdict: Literal["agree", "disagree", "split"]
+    consensus_root_cause: RootCause
+    summary: str = Field(min_length=1, max_length=2400)
+    dissent_roles: list[CouncilRole] = Field(default_factory=list, max_length=8)
+    evidence_gaps: list[str] = Field(default_factory=list, max_length=8)
+    evidence_ids: list[str] = Field(min_length=1, max_length=40)
+
+
 class IncidentView(StrictModel):
     id: str
     scenario_key: str
-    mode: Literal["REAL", "TEST/MOCK"]
+    mode: Literal["REAL", "SIL", "TEST/MOCK"]
     status: Status
     created_at: str
     updated_at: str

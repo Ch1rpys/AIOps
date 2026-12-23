@@ -40,6 +40,7 @@ import WorkflowTrace from '../components/WorkflowTrace.vue';
 import VerificationPanel from '../components/VerificationPanel.vue';
 import DetailDrawer from '../components/DetailDrawer.vue';
 import RecoveryCard from '../components/RecoveryCard.vue';
+import IncidentExtras from '../components/IncidentExtras.vue';
 import type {
   Attachment,
   AuditRecord,
@@ -227,7 +228,18 @@ async function act(decision?: 'approve' | 'reject') {
   try {
     if (decision) {
       if (!planId) return;
-      await api.approve(requestedId, planId, decision, comment.value);
+      let acknowledgeDissent = false;
+      if (decision === 'approve') {
+        const gate = await api.getDissent(requestedId).catch(() => null);
+        if (gate?.required) {
+          if (!comment.value.trim()) {
+            throw new Error('专家会诊与当前诊断根因不一致：请先填写审批意见，再确认异议。');
+          }
+          if (!window.confirm('专家会诊给出不同意见（异议）。确认仍按当前计划批准？')) return;
+          acknowledgeDissent = true;
+        }
+      }
+      await api.approve(requestedId, planId, decision, comment.value, acknowledgeDissent);
       ElMessage.success(
         decision === 'approve'
           ? '审批已提交，执行和复测结果以服务端记录为准。'
@@ -654,6 +666,12 @@ onUnmounted(() => {
     <div v-if="incident.mode === 'TEST/MOCK'" class="test-banner">
       TEST/MOCK · 本工单使用测试夹具，不是真实 Docker 或模型结果
     </div>
+    <div v-if="incident.mode === 'SIL'" class="test-banner">
+      SIL 软件在环演示模式 · 本工单的容器状态、探针与规则基线诊断均为进程内仿真，不代表真实 Docker
+      或大模型结果
+    </div>
+
+    <IncidentExtras :incident-id="incident.id" :status="incident.status" />
 
     <ElAlert
       v-if="incident.detail.error"

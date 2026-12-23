@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 import sqlite3
 from contextlib import ExitStack, asynccontextmanager
 
@@ -30,6 +31,12 @@ from app.worlds import world_from_settings
 
 os.environ["LANGGRAPH_STRICT_MSGPACK"] = "true"
 ALLOWED_ORIGINS = {"http://127.0.0.1:5173", "http://localhost:5173"}
+LOOPBACK_ORIGIN = re.compile(r"^http://(127\.0\.0\.1|localhost):\d+$")
+
+
+def origin_allowed(origin: str) -> bool:
+    """写操作只接受本机控制台来源；SIL 单端口模式会在任意本机端口提供页面。"""
+    return origin in ALLOWED_ORIGINS or bool(LOOPBACK_ORIGIN.match(origin))
 
 
 def create_app(settings: Settings | None = None, factory=None) -> FastAPI:
@@ -108,6 +115,12 @@ def create_app(settings: Settings | None = None, factory=None) -> FastAPI:
                 )
             app.state.platform = service
             app.state.evaluation = evaluation_service
+            from app.wiring import install_extensions
+
+            install_extensions(app, service, evaluation_service)
+            drills = getattr(app.state, "drills", None)
+            if drills is not None:
+                stack.callback(drills.stop)
             service.recover()
             yield
 
@@ -121,7 +134,7 @@ def create_app(settings: Settings | None = None, factory=None) -> FastAPI:
         if (
             request.method not in {"GET", "HEAD", "OPTIONS"}
             and request.headers.get("origin")
-            and request.headers["origin"] not in ALLOWED_ORIGINS
+            and not origin_allowed(request.headers["origin"])
         ):
             return JSONResponse(
                 status_code=403,
@@ -162,6 +175,9 @@ def create_app(settings: Settings | None = None, factory=None) -> FastAPI:
         )
 
     app.include_router(router)
+    from app.api.extras import router as extras_router
+
+    app.include_router(extras_router)
     return app
 
 

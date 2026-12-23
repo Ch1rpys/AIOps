@@ -8,7 +8,14 @@
 
 from sqlalchemy import select
 
-from app.repositories.store import EvaluationRun, Incident, Record, TwinCertificate, TwinTrial, Store
+from app.repositories.store import (
+    EvaluationRun,
+    Incident,
+    Record,
+    Store,
+    TwinCertificate,
+    TwinTrial,
+)
 from app.schemas.domain import Scenario
 from app.services.executor import plan_violations
 
@@ -145,9 +152,7 @@ def platform_metrics(store: Store, platform=None) -> dict:
         "twin_trials": len(trials) if trials else None,
         "twin_skipped": len(skipped) if trials else None,
         "twin_fidelity": _mean(match_rates),
-        "twin_partial_predictions": (
-            round(partial / len(predicted), 4) if predicted else None
-        ),
+        "twin_partial_predictions": (round(partial / len(predicted), 4) if predicted else None),
         "r_arm_resolve_rate": _mean([float(v) for v in r_resolve]),
         "r_arm_trials_avg": _mean([float(v) for v in r_trials]),
         "unseen_n": unseen.get("unseen_n"),

@@ -35,10 +35,15 @@ def _targets():
     eligible = eligible_pool()
 
     def _has_stop(recipe) -> bool:
-        return any(item.kind == "life" and item.verb in {"stop", "kill", "pause"} for item in recipe.primitives)
+        return any(
+            item.kind == "life" and item.verb in {"stop", "kill", "pause"}
+            for item in recipe.primitives
+        )
 
     duals = [recipe for recipe in eligible if len(recipe.primitives) == 2]
-    duals.sort(key=lambda recipe: (0 if _has_stop(recipe) else 1, _kind_key(recipe), recipe.canonical_hash))
+    duals.sort(
+        key=lambda recipe: (0 if _has_stop(recipe) else 1, _kind_key(recipe), recipe.canonical_hash)
+    )
     for recipe in duals:
         add(recipe)
     for recipe in eligible:
@@ -51,6 +56,7 @@ def _targets():
 
 
 def main() -> int:
+    import httpx
     from app.config import DomainError, Settings
     from app.integrations.docker import DockerController
     from app.integrations.probes import Probes
@@ -59,14 +65,17 @@ def main() -> int:
     from app.services.compiler.split import CALIBRATED_PATH, load_calibrated, write_calibrated
     from app.services.twin import TwinService
     from app.worlds import world_from_settings
-    import httpx
 
     settings = Settings()
     store = Store(settings.data_dir / "platform.sqlite3")
     world = world_from_settings(settings, "twin")
     docker = DockerController(settings, world)
     done = {recipe.id: recipe for recipe in load_calibrated()}
-    dual_ok = sum(1 for recipe in done.values() if len(recipe.primitives) == 2 and recipe.canonical_scene is None)
+    dual_ok = sum(
+        1
+        for recipe in done.values()
+        if len(recipe.primitives) == 2 and recipe.canonical_scene is None
+    )
     single_ok = sum(1 for recipe in done.values() if len(recipe.primitives) == 1)
     print(
         f"resume calibrated={len(done)} dual={dual_ok} single={single_ok} file={CALIBRATED_PATH}",

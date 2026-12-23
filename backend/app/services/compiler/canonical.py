@@ -58,7 +58,9 @@ def canonical_recipes() -> dict[Scenario, Recipe]:
 
 
 def canonical_hashes() -> dict[str, str]:
-    return {scenario.value: recipe.canonical_hash for scenario, recipe in canonical_recipes().items()}
+    return {
+        scenario.value: recipe.canonical_hash for scenario, recipe in canonical_recipes().items()
+    }
 
 
 def scene_for_hash(digest: str) -> Scenario | None:

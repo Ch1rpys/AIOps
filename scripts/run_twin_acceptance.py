@@ -37,12 +37,14 @@ def _compare(twin, primary_probes, twin_probes, scene: str, attempts: int = 6) -
     details = last.details if last is not None else {}
     print(
         f"FAIL fidelity {scene}: {last.code if last else 'UNKNOWN'} "
-        f"mismatch={details.get('mismatch')} primary={details.get('primary')} twin={details.get('twin')}"
+        f"mismatch={details.get('mismatch')} primary={details.get('primary')} "
+        f"twin={details.get('twin')}"
     )
     raise last  # type: ignore[misc]
 
 
 def main() -> int:
+    import httpx
     from app.config import DomainError, Settings
     from app.integrations.docker import DockerController
     from app.integrations.probes import Probes
@@ -52,7 +54,6 @@ def main() -> int:
     from app.services.compiler.split import freeze_ids
     from app.services.twin import TwinService
     from app.worlds import PRIMARY_NGINX_ACTIVE, world_from_settings
-    import httpx
 
     settings = Settings()
     primary_world = world_from_settings(settings, "primary")
@@ -121,8 +122,8 @@ def main() -> int:
             print(f"FAIL networks share containers {primary_net & twin_net}")
             return 1
         print("PASS network isolation")
-        from app.services.compiler.canonical import canonical_recipe
         from app.schemas.domain import Scenario
+        from app.services.compiler.canonical import canonical_recipe
 
         twin.destroy()
         mysql = canonical_recipe(Scenario.MYSQL_DOWN)
@@ -146,7 +147,16 @@ def _network_containers(name: str) -> list[dict]:
     import subprocess
 
     result = subprocess.run(
-        ["docker", "--context", "default", "network", "inspect", name, "--format", "{{json .Containers}}"],
+        [
+            "docker",
+            "--context",
+            "default",
+            "network",
+            "inspect",
+            name,
+            "--format",
+            "{{json .Containers}}",
+        ],
         capture_output=True,
         text=True,
         check=False,
@@ -154,7 +164,10 @@ def _network_containers(name: str) -> list[dict]:
     if result.returncode != 0 or not result.stdout.strip():
         return []
     data = json.loads(result.stdout)
-    return [{"Name": item.get("Name"), "IPv4": item.get("IPv4Address")} for item in (data or {}).values()]
+    return [
+        {"Name": item.get("Name"), "IPv4": item.get("IPv4Address")}
+        for item in (data or {}).values()
+    ]
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 """原语 → 控制器调用。禁止再开一条配方专用 shell。"""
 
-from app.config import CHECK_IDS, DomainError, SERVICES
+from app.config import CHECK_IDS, SERVICES, DomainError
 from app.integrations.docker import (
     APP_MODES,
     CPU_LIMITS,
@@ -35,16 +35,26 @@ def prior_failing_checks(primitives: list[Primitive]) -> set[str]:
     """静态效应先验，只用于枚举剪枝。真值以校准为准。"""
     failing: set[str] = set()
     for item in primitives:
-        if item.kind == "life" and item.verb in {"stop", "pause", "kill", "recreate"} and item.service:
+        if (
+            item.kind == "life"
+            and item.verb in {"stop", "pause", "kill", "recreate"}
+            and item.service
+        ):
             failing.update(FAILING_BY_SERVICE.get(item.service, ()))
         elif item.kind == "net" and item.op == "disconnect" and item.service:
             failing.update(NET_FAILING.get(item.service, ()))
-        elif item.kind == "nginx_upstream" and item.profile in {"misdirected", "mysql", "blackhole"}:
+        elif item.kind == "nginx_upstream" and item.profile in {
+            "misdirected",
+            "mysql",
+            "blackhole",
+        }:
             failing.add("nginx_hello")
         elif item.kind == "nginx_timeout":
             failing.add("nginx_hello")
         elif item.kind == "app_mode" and item.mode in {"http_500", "slow", "empty", "wrong_json"}:
-            failing.update({"nginx_hello", "app_health"} if item.mode != "slow" else {"nginx_hello"})
+            failing.update(
+                {"nginx_hello", "app_health"} if item.mode != "slow" else {"nginx_hello"}
+            )
             if item.mode == "http_500":
                 failing.discard("app_health")
         elif item.kind == "mysql_password" and item.op in {None, "scramble"}:
@@ -94,7 +104,9 @@ def undo_primitive(item: Primitive) -> Primitive:
         }[item.verb or "start"]
         return Primitive(kind="life", service=item.service, verb=undo_verb)
     if item.kind == "net":
-        return Primitive(kind="net", service=item.service, op="connect" if item.op == "disconnect" else "connect")
+        return Primitive(
+            kind="net", service=item.service, op="connect" if item.op == "disconnect" else "connect"
+        )
     if item.kind == "nginx_upstream":
         return Primitive(kind="nginx_upstream", profile="healthy")
     if item.kind == "nginx_timeout":

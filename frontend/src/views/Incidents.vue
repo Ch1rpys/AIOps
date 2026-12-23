@@ -165,6 +165,15 @@ onUnmounted(() => {
                 >
                   TEST
                 </span>
+                <span
+                  v-if="item.mode === 'SIL'"
+                  class="state-badge"
+                  data-tone="info"
+                  style="margin-left: 4px; font-size: 10px"
+                  title="软件在环仿真演示工单，不代表真实 Docker 或大模型结果"
+                >
+                  SIL
+                </span>
               </div>
             </td>
             <td class="mono">{{ item.scenario_key }}</td>

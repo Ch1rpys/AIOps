@@ -8,7 +8,11 @@ def canonical_primitives_json(primitives: list[Primitive] | list[dict]) -> str:
     """对 primitives 做 JSON canonicalization：键排序、无空白差异。title 不进哈希。"""
     payload = []
     for item in primitives:
-        data = item.model_dump(mode="json", exclude_none=True) if hasattr(item, "model_dump") else dict(item)
+        data = (
+            item.model_dump(mode="json", exclude_none=True)
+            if hasattr(item, "model_dump")
+            else dict(item)
+        )
         payload.append(data)
     return json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
